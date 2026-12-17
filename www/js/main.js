@@ -4,8 +4,9 @@ import { chess } from './games/chess.js';
 import { dominoes } from './games/dominoes.js';
 import { memory } from './games/memory.js';
 import { tictactoe } from './games/tictactoe.js';
+import { drive } from './games/drive.js';
 
-const GAMES = [snake, pool, chess, dominoes, memory, tictactoe];
+const GAMES = [snake, pool, chess, dominoes, memory, tictactoe, drive];
 const app = document.getElementById('app');
 let cleanup = null;
 
@@ -17,7 +18,7 @@ function showLauncher() {
   window.scrollTo(0, 0);
   app.innerHTML = `
     <header class="hero">
-      <div class="hero-badge">🎮 ٦ ألعاب في مكان واحد</div>
+      <div class="hero-badge">🎮 ٧ ألعاب في مكان واحد</div>
       <h1>صالة الألعاب</h1>
       <p>اختر لعبة وابدأ اللعب</p>
     </header>
