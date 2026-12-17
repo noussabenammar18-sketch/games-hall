@@ -1,0 +1,8 @@
+{
+  "appId": "com.gameshall.app",
+  "appName": "صالة الألعاب",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false
+  }
+}
