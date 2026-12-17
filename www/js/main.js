@@ -33,7 +33,7 @@ function showLauncher() {
         </button>`
       ).join('')}
     </main>
-    <footer class="foot">أفضل النتائج تُحفظ تلقائياً في متصفحك</footer>
+    <footer class="foot">أفضل النتائج تُحفظ تلقائياً في متصفحك${window.APP_VERSION ? ` · الإصدار ${window.APP_VERSION}` : ''}</footer>
   `;
   app.querySelectorAll('.game-card').forEach((btn) => {
     btn.addEventListener('click', () => showGame(btn.dataset.id));
@@ -63,8 +63,20 @@ function showGame(id) {
 
 showLauncher();
 
-// تسجيل عامل الخدمة ليعمل التطبيق دون إنترنت بعد أول زيارة (PWA)
-if ('serviceWorker' in navigator) {
+// عامل الخدمة مخصص للمتصفح فقط. التطبيق المثبت يعمل دون إنترنت أصلاً،
+// ووجوده داخل التطبيق قد يسبب عرض نسخة قديمة بعد التحديث.
+const isNativeApp = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+if (isNativeApp) {
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker
+      .getRegistrations()
+      .then((regs) => regs.forEach((r) => r.unregister()))
+      .catch(() => {});
+  }
+  if ('caches' in window) {
+    caches.keys().then((keys) => keys.forEach((k) => caches.delete(k))).catch(() => {});
+  }
+} else if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   });
