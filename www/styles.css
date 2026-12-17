@@ -417,6 +417,35 @@ button.dom-btn:not(.playable) { opacity: 0.55; cursor: default; }
 }
 .ttt-score { display: flex; gap: 10px; }
 
+/* ===== قيادة السيارات ===== */
+.drive-box { max-width: 680px; aspect-ratio: 640 / 420; }
+.drive-pad {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+.drive-pad .group { display: flex; gap: 10px; }
+.drive-pad button {
+  min-width: 74px;
+  height: 60px;
+  padding: 0 16px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.08);
+  color: #e2e8f0;
+  font-size: 18px;
+  font-weight: 700;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: background 0.12s, transform 0.1s;
+}
+.drive-pad button:hover { background: rgba(255, 255, 255, 0.16); }
+.drive-pad button.on, .drive-pad button:active { background: rgba(56, 189, 248, 0.35); transform: scale(0.96); }
+
 /* ===== شاشات صغيرة ===== */
 @media (max-width: 520px) {
   #app { padding: 12px 10px 30px; }
