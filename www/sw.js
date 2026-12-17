@@ -1,5 +1,5 @@
 // عامل الخدمة: يخزن ملفات التطبيق ليعمل دون إنترنت
-const CACHE = 'games-hall-v2';
+const CACHE = 'games-hall-v3';
 const ASSETS = [
   './',
   './index.html',
@@ -10,6 +10,7 @@ const ASSETS = [
   './icons/apple-touch-icon.png',
   './icons/favicon-32.png',
   './js/main.js',
+  './js/version.js',
   './js/games/snake.js',
   './js/games/pool.js',
   './js/games/chess.js',
@@ -23,7 +24,16 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(CACHE)
-      .then((cache) => cache.addAll(ASSETS))
+      .then((cache) =>
+        // تجاوز أي نسخة قديمة مخزنة حتى تُحفظ الملفات الجديدة فعلاً
+        Promise.all(
+          ASSETS.map((url) =>
+            fetch(new Request(url, { cache: 'reload' })).then((res) => {
+              if (res && res.ok) return cache.put(url, res);
+            })
+          )
+        )
+      )
       .then(() => self.skipWaiting())
   );
 });
@@ -37,20 +47,20 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+// الشبكة أولاً: نجلب أحدث نسخة، وعند انقطاع الإنترنت نستخدم المخزن
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   event.respondWith(
-    caches.match(event.request).then((hit) => {
-      if (hit) return hit;
-      return fetch(event.request)
-        .then((res) => {
-          if (res && res.ok && res.type === 'basic') {
-            const copy = res.clone();
-            caches.open(CACHE).then((cache) => cache.put(event.request, copy));
-          }
-          return res;
-        })
-        .catch(() => caches.match('./index.html'));
-    })
+    fetch(event.request, { cache: 'no-cache' })
+      .then((res) => {
+        if (res && res.ok && res.type === 'basic') {
+          const copy = res.clone();
+          caches.open(CACHE).then((cache) => cache.put(event.request, copy));
+        }
+        return res;
+      })
+      .catch(() =>
+        caches.match(event.request).then((hit) => hit || caches.match('./index.html'))
+      )
   );
 });
