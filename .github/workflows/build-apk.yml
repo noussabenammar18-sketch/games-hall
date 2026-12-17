@@ -45,40 +45,40 @@ jobs:
           s = re.sub(r'versionName "[^"]*"', f'versionName "1.0.{run}"', s)
           g.write_text(s)
           v = pathlib.Path('www/js/version.js')
-          v.write_text("// رقم إصدار التطبيق، يُحدَّث تلقائياً عند البناء على GitHub\nwindow.APP_VERSION = '1.0.%s';\n" % run)
-          m = pathlib.Path('android/app/src/main/java/com/gameshall/app/MainActivity.java')
-          m.write_text('''package com.gameshall.app;
-
-import android.content.SharedPreferences;
-import android.os.Bundle;
-import android.webkit.WebStorage;
-import androidx.activity.EdgeToEdge;
-import com.getcapacitor.BridgeActivity;
-
-public class MainActivity extends BridgeActivity {
-
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        // امسح بيانات النسخة القديمة مرة واحدة بعد كل تحديث للتطبيق
-        // حتى لا تظهر اللعبة القديمة المخزنة في WebView
-        try {
-            SharedPreferences prefs = getSharedPreferences("games_hall", MODE_PRIVATE);
-            int current = getPackageManager().getPackageInfo(getPackageName(), 0).versionCode;
-            if (prefs.getInt("cleared_version", 0) != current) {
-                WebStorage.getInstance().deleteAllData();
-                deleteDatabase("webview.db");
-                deleteDatabase("webviewCache.db");
-                prefs.edit().putInt("cleared_version", current).apply();
-            }
-        } catch (Exception e) {
-            // تجاهل أي خطأ في المسح
-        }
-        super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
-    }
-}
-''')
+          v.write_text("// app version\nwindow.APP_VERSION = '1.0.%s';\n" % run)
           PY
+          cat > android/app/src/main/java/com/gameshall/app/MainActivity.java <<'JAVA'
+          package com.gameshall.app;
+
+          import android.content.SharedPreferences;
+          import android.os.Bundle;
+          import android.webkit.WebStorage;
+          import androidx.activity.EdgeToEdge;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+
+              @Override
+              protected void onCreate(Bundle savedInstanceState) {
+                  // امسح بيانات النسخة القديمة مرة واحدة بعد كل تحديث للتطبيق
+                  // حتى لا تظهر اللعبة القديمة المخزنة في WebView
+                  try {
+                      SharedPreferences prefs = getSharedPreferences("games_hall", MODE_PRIVATE);
+                      int current = getPackageManager().getPackageInfo(getPackageName(), 0).versionCode;
+                      if (prefs.getInt("cleared_version", 0) != current) {
+                          WebStorage.getInstance().deleteAllData();
+                          deleteDatabase("webview.db");
+                          deleteDatabase("webviewCache.db");
+                          prefs.edit().putInt("cleared_version", current).apply();
+                      }
+                  } catch (Exception e) {
+                      // تجاهل أي خطأ في المسح
+                  }
+                  super.onCreate(savedInstanceState);
+                  EdgeToEdge.enable(this);
+              }
+          }
+          JAVA
 
       - name: توليد الأيقونات وشاشات البداية
         run: |
