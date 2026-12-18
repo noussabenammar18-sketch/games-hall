@@ -66,6 +66,8 @@ const DICT = {
   'g.glowhockey.desc': ['هوكي هوائي متوهج — ضد الكمبيوتر أو لاعبَين على نفس الجهاز', 'Neon air hockey — against the computer or two players on one device', 'Air hockey néon — contre l’ordinateur ou deux joueurs sur un appareil'],
   'g.ballpool.title': ['Ball Pool', 'Ball Pool', 'Ball Pool'],
   'g.ballpool.desc': ['بلياردو الكور — صوّب واضرب الكور في الثقوب: تدريب أو لاعبَين', 'Billiards — aim and shoot balls into the pockets: practice or two players', 'Billard — vise et rentre les billes dans les trous : entraînement ou deux joueurs'],
+  'g.ludo.title': ['اللودو', 'Ludo', 'Ludo'],
+  'g.ludo.desc': ['لودو كلاسيكي — ضد الكمبيوتر أو منفرد أو مع الأصدقاء: لاعبان أو 3 أو 4 لاعبين', 'Classic Ludo — vs computer, solo, or with friends: 2, 3 or 4 players', 'Ludo classique — contre l’ordinateur, solo ou entre amis : 2, 3 ou 4 joueurs'],
 
   'c.score': ['النقاط', 'Score', 'Score'],
   'c.best': ['الأفضل', 'Best', 'Record'],
@@ -220,6 +222,29 @@ const DICT = {
   'bp.draw': ['🤝 تعادل! ({a} لكل لاعب)', '🤝 Draw! ({a} each)', '🤝 Égalité ! ({a} chacun)'],
   'bp.foul': ['⚠️ خطأ! الكرة البيضاء في الثقب — ينتقل الدور', '⚠️ Foul! Cue ball in a pocket — turn passes', '⚠️ Faute ! Bille blanche dans un trou — le tour passe'],
   'bp.pocketed': ['🎯 كرة في الثقب!', '🎯 Ball pocketed!', '🎯 Bille rentrée !'],
+
+  'lu.solo': ['منفرد', 'Solo', 'Solo'],
+  'lu.m3': ['3 لاعبين', '3 players', '3 joueurs'],
+  'lu.m4': ['4 لاعبين', '4 players', '4 joueurs'],
+  'lu.you': ['أنت', 'You', 'Toi'],
+  'lu.cpu': ['الكمبيوتر', 'Computer', 'Ordinateur'],
+  'lu.pn': ['اللاعب {n}', 'Player {n}', 'Joueur {n}'],
+  'lu.turn': ['الدور', 'Turn', 'Tour'],
+  'lu.turnNext': ['دور {name}', '{name}’s turn', 'Au tour de {name}'],
+  'lu.rollPrompt': ['اضغط الزهر للرمي', 'Tap the die to roll', 'Touche le dé pour lancer'],
+  'lu.movePrompt': ['رميت {n} — اختر قطعة لتحريكها', 'You rolled {n} — pick a token to move', 'Tu as fait {n} — choisis une pièce à déplacer'],
+  'lu.cpuTurn': ['{name} يفكر...', '{name} is thinking...', '{name} réfléchit...'],
+  'lu.noMoves': ['لا حركة ممكنة لـ {name} ({n}) — الدور ينتقل', 'No move for {name} ({n}) — turn passes', 'Aucun coup pour {name} ({n}) — le tour passe'],
+  'lu.cpuNoMoves': ['{name} لا يستطيع التحرك ({n}) — الدور ينتقل', '{name} cannot move ({n}) — turn passes', '{name} ne peut pas jouer ({n}) — le tour passe'],
+  'lu.capture': ['💥 {name} أعاد قطعة الخصم إلى قاعدتها — رمي مرة أخرى', '💥 {name} sent an opponent token home — roll again', '💥 {name} renvoie une pièce adverse à sa base — relance'],
+  'lu.home': ['🏠 {name} أدخل قطعة إلى البيت — رمي مرة أخرى', '🏠 {name} brought a token home — roll again', '🏠 {name} a rentré une pièce — relance'],
+  'lu.enter': ['🎲 {name} أخرج قطعة إلى الملعب — رمي مرة أخرى', '🎲 {name} brought a token out — roll again', '🎲 {name} a sorti une pièce — relance'],
+  'lu.six': ['🎲 جاء 6 — {name} يرمي مرة أخرى', '🎲 A 6! {name} rolls again', '🎲 Un 6 ! {name} relance'],
+  'lu.win': ['🏆 فاز {name}! أدخل كل قطعه إلى البيت.', '🏆 {name} wins! All tokens are home.', '🏆 {name} gagne ! Toutes ses pièces sont à la maison.'],
+  'lu.winYou': ['🏆 مبروك! فزت باللعبة.', '🏆 Well done! You win the game.', '🏆 Bravo ! Tu gagnes la partie.'],
+  'lu.hint': ['اضغط الزهر ثم اختر القطعة • 6 تُخرج قطعة من القاعدة وتمنح رمياً إضافياً • إرسال قطعة خصم إلى قاعدتها يمنح رمياً إضافياً • تحتاج رقماً مضبوطاً لدخول البيت', 'Tap the die, then pick a token • A 6 brings a token out and gives an extra roll • Sending an opponent token home gives an extra roll • You need the exact number to enter home', 'Touche le dé puis choisis une pièce • Un 6 sort une pièce et donne un lancer en plus • Renvoyer une pièce adverse donne un lancer en plus • Il faut le nombre exact pour entrer à la maison'],
+  'lu.boardAria': ['لوحة اللودو', 'Ludo board', 'Plateau de Ludo'],
+  'lu.rollAria': ['رمي الزهر', 'Roll the die', 'Lancer le dé'],
 };
 
 const ORDER = ['ar', 'en', 'fr'];
