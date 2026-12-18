@@ -1,5 +1,5 @@
 // عامل الخدمة: يخزن ملفات التطبيق ليعمل دون إنترنت
-const CACHE = 'games-hall-v3';
+const CACHE = 'games-hall-v4';
 const ASSETS = [
   './',
   './index.html',
@@ -10,6 +10,8 @@ const ASSETS = [
   './icons/apple-touch-icon.png',
   './icons/favicon-32.png',
   './js/main.js',
+  './js/i18n.js',
+  './js/settings.js',
   './js/version.js',
   './js/games/snake.js',
   './js/games/pool.js',
@@ -18,6 +20,8 @@ const ASSETS = [
   './js/games/memory.js',
   './js/games/tictactoe.js',
   './js/games/drive.js',
+  './js/games/glowhockey.js',
+  './js/games/ballpool.js',
 ];
 
 self.addEventListener('install', (event) => {

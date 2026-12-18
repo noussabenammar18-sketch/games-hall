@@ -1,4 +1,5 @@
 // حوض الكور - محاكاة فيزيائية بسيطة
+import { T } from '../i18n.js';
 const COLORS = [
   '#ef4444', '#f59e0b', '#facc15', '#22c55e', '#06b6d4', '#3b82f6',
   '#8b5cf6', '#ec4899', '#f97316', '#14b8a6', '#e11d48', '#84cc16',
@@ -6,24 +7,28 @@ const COLORS = [
 
 export const pool = {
   id: 'pool',
-  title: 'حوض الكور',
+  title: { ar: 'حوض الكور', en: 'Ball Pit', fr: 'Bac à balles' },
   icon: '🔴',
-  desc: 'كور ملوّنة تتقافز وتتصادم — اسحب وارمِ وأضف كوراً',
+  desc: {
+    ar: 'كور ملوّنة تتقافز وتتصادم — اسحب وارمِ وأضف كوراً',
+    en: 'Colorful balls bounce and collide. Drag, throw and add balls',
+    fr: 'Des balles colorées rebondissent. Glisse, lance et ajoute des balles',
+  },
   c1: '#2563eb',
   c2: '#1e3a8a',
   mount(root) {
     root.innerHTML = `
       <div class="pool-wrap">
         <div class="hud">
-          <div class="chip">عدد الكور: <b id="plCount">0</b></div>
+          <div class="chip">${T('pl.count')}: <b id="plCount">0</b></div>
           <div class="spacer"></div>
-          <button class="btn small ghost" id="plAdd">+ إضافة 10</button>
-          <button class="btn small" id="plReset">إعادة تعبئة</button>
+          <button class="btn small ghost" id="plAdd">${T('pl.add')}</button>
+          <button class="btn small" id="plReset">${T('pl.refill')}</button>
         </div>
         <div class="canvas-box pool-box">
           <canvas id="plCanvas"></canvas>
         </div>
-        <p class="hint">اسحب أي كرة وارمِها • اضغط في الفراغ لإضافة كرة • الكور تتفاعل مع بعضها</p>
+        <p class="hint">${T('pl.hint')}</p>
       </div>`;
 
     const box = root.querySelector('.pool-box');
