@@ -1,4 +1,5 @@
 // لعبة الثعبان
+import { T } from '../i18n.js';
 const COLS = 22;
 const ROWS = 22;
 const CELL = 20; // 440px
@@ -6,20 +7,24 @@ const SIZE = COLS * CELL;
 
 export const snake = {
   id: 'snake',
-  title: 'الثعبان',
+  title: { ar: 'الثعبان', en: 'Snake', fr: 'Serpent' },
   icon: '🐍',
-  desc: 'اجمع التفاح وانمُ، ولا تصطدم بالحواف أو بنفسك',
+  desc: {
+    ar: 'اجمع التفاح وانمُ، ولا تصطدم بالحواف أو بنفسك',
+    en: 'Eat apples and grow. Do not hit the walls or yourself',
+    fr: 'Mange des pommes et grandis. Ne touche ni les murs ni ton corps',
+  },
   c1: '#16a34a',
   c2: '#065f46',
   mount(root) {
     root.innerHTML = `
       <div class="snake-wrap">
         <div class="hud">
-          <div class="chip">النقاط: <b id="snScore">0</b></div>
-          <div class="chip">الأفضل: <b id="snBest">0</b></div>
+          <div class="chip">${T('c.score')}: <b id="snScore">0</b></div>
+          <div class="chip">${T('c.best')}: <b id="snBest">0</b></div>
           <div class="spacer"></div>
-          <button class="btn small ghost" id="snPause">إيقاف مؤقت</button>
-          <button class="btn small" id="snRestartTop">إعادة</button>
+          <button class="btn small ghost" id="snPause">${T('c.pause')}</button>
+          <button class="btn small" id="snRestartTop">${T('c.restart')}</button>
         </div>
         <div class="canvas-box">
           <canvas id="snCanvas" width="${SIZE}" height="${SIZE}"></canvas>
@@ -27,11 +32,11 @@ export const snake = {
             <div class="overlay-card">
               <h3 id="snTitle"></h3>
               <p id="snMsg"></p>
-              <button class="btn" id="snRestart">إعادة اللعب</button>
+              <button class="btn" id="snRestart">${T('c.playAgain')}</button>
             </div>
           </div>
         </div>
-        <p class="hint">استخدم الأسهم أو WASD أو الأزرار بالأسفل • مسافة = إيقاف مؤقت</p>
+        <p class="hint">${T('sn.hint')}</p>
         <div class="dpad">
           <div class="row"><button data-dir="up" aria-label="أعلى">▲</button></div>
           <div class="row">
@@ -72,7 +77,7 @@ export const snake = {
       acc = 0;
       last = 0;
       scoreEl.textContent = 0;
-      pauseBtn.textContent = 'إيقاف مؤقت';
+      pauseBtn.textContent = T('c.pause');
       overlay.classList.add('hidden');
       spawnFood();
       draw();
@@ -120,11 +125,11 @@ export const snake = {
     function togglePause() {
       if (!alive) return;
       paused = !paused;
-      pauseBtn.textContent = paused ? 'متابعة' : 'إيقاف مؤقت';
+      pauseBtn.textContent = paused ? T('c.resume') : T('c.pause');
       if (paused) {
         overlay.classList.remove('hidden');
-        titleEl.textContent = '⏸ متوقف مؤقتاً';
-        msgEl.textContent = 'اضغط متابعة أو مسافة للحل';
+        titleEl.textContent = T('sn.pausedTitle');
+        msgEl.textContent = T('c.pauseHint');
         root.querySelector('#snRestart').classList.remove('hidden');
       } else {
         overlay.classList.add('hidden');
@@ -138,8 +143,9 @@ export const snake = {
         localStorage.setItem('hub_snake_best', String(best));
         bestEl.textContent = best;
       }
-      titleEl.textContent = '💥 انتهت اللعبة';
-      msgEl.textContent = `${reason} — نقاطك: ${score}${score >= best && score > 0 ? ' (رقم قياسي جديد!)' : ''}`;
+      titleEl.textContent = T('sn.over');
+      const record = score >= best && score > 0 ? T('sn.record') : '';
+      msgEl.textContent = T('sn.msg', { reason, score, record });
       overlay.classList.remove('hidden');
     }
 
@@ -147,7 +153,7 @@ export const snake = {
       if (nextDirs.length) dir = nextDirs.shift();
       const head = { x: body[0].x + dir.x, y: body[0].y + dir.y };
       if (head.x < 0 || head.x >= COLS || head.y < 0 || head.y >= ROWS) {
-        gameOver('اصطدمت بالحائط');
+        gameOver(T('sn.wall'));
         return;
       }
       const eating = head.x === food.x && head.y === food.y;
@@ -155,7 +161,7 @@ export const snake = {
       const limit = eating ? body.length : body.length - 1;
       for (let i = 0; i < limit; i++) {
         if (body[i].x === head.x && body[i].y === head.y) {
-          gameOver('اصطدمت بنفسك');
+          gameOver(T('sn.self'));
           return;
         }
       }
