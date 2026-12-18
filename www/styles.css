@@ -606,6 +606,30 @@ button.dom-btn:disabled { opacity: 0.5; cursor: default; }
 .bp-wrap .hud, .bp-wrap .hint, .bp-wrap .ttt-status { width: 100%; }
 .bp-box { max-width: 380px; aspect-ratio: 420 / 660; margin: 0 auto; }
 
+/* ===== اللودو ===== */
+.lu-wrap { display: flex; flex-direction: column; align-items: center; }
+.lu-wrap .hud, .lu-wrap .hint, .lu-wrap .ttt-status, .lu-wrap .ludo-players { width: 100%; }
+.ludo-board { width: 100%; max-width: 460px; margin: 0 auto; }
+.ludo-board svg { width: 100%; height: auto; display: block; border-radius: 16px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); }
+.ludo-players { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 10px; }
+.lu-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.14); background: rgba(255, 255, 255, 0.06); font-size: 13px; font-weight: 600; color: #cbd5e1; }
+.lu-chip .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.lu-chip.active { border-color: #34d399; background: rgba(52, 211, 153, 0.18); color: #d1fae5; }
+.ludo-actions { display: flex; justify-content: center; margin: 10px 0 4px; }
+.ludo-die {
+  width: 64px; height: 64px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.25);
+  background: #f8fafc; color: #0f172a; font-size: 30px; font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4); transition: transform 0.1s;
+}
+.ludo-die:hover:not(:disabled) { transform: scale(1.06); }
+.ludo-die:disabled { opacity: 0.55; }
+.ludo-die.roll-me { border-color: #34d399; box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.25), 0 6px 16px rgba(0, 0, 0, 0.4); }
+.ludo-svg .ludo-tok.mv, .ludo-tok.mv { cursor: pointer; }
+.ludo-tok.mv circle:first-child { animation: luPulse 0.9s ease-in-out infinite; }
+.ludo-hit { cursor: pointer; }
+@keyframes luPulse { 0%, 100% { stroke-width: 0.09; } 50% { stroke-width: 0.26; } }
+
 /* ===== شاشات صغيرة ===== */
 @media (max-width: 520px) {
   #app { padding: 12px 10px 30px; }
