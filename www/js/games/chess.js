@@ -1,4 +1,5 @@
 // الشطرنج - لاعبين على نفس الجهاز (بدون تبييت أو أخذ بالجواز)
+import { T } from '../i18n.js';
 const GLYPH = {
   wK: '♔', wQ: '♕', wR: '♖', wB: '♗', wN: '♘', wP: '♙',
   bK: '♚', bQ: '♛', bR: '♜', bB: '♝', bN: '♞', bP: '♟',
@@ -160,23 +161,28 @@ function allLegalMoves(board, color) {
 
 export const chess = {
   id: 'chess',
-  title: 'الشطرنج',
+  multiplayer: true,
+  title: { ar: 'الشطرنج', en: 'Chess', fr: 'Échecs' },
   icon: '♞',
-  desc: 'شطرنج كلاسيكي لِلاعبَين على نفس الشاشة',
+  desc: {
+    ar: 'شطرنج كلاسيكي للاعبَين على نفس الشاشة',
+    en: 'Classic chess for two players on one screen',
+    fr: 'Échecs classiques pour deux joueurs sur un écran',
+  },
   c1: '#a16207',
   c2: '#422006',
   mount(root) {
     root.innerHTML = `
       <div class="chess-wrap">
         <div class="chess-bar">
-          <div class="chess-status" id="chStatus">دور الأبيض ♙</div>
+          <div class="chess-status" id="chStatus">${T('ch.turn', { who: T('ch.white'), icon: '♙' })}</div>
           <div style="display:flex;gap:8px">
-            <button class="btn small ghost" id="chUndo">↩ تراجع</button>
-            <button class="btn small" id="chNew">لعبة جديدة</button>
+            <button class="btn small ghost" id="chUndo">${T('ch.undo')}</button>
+            <button class="btn small" id="chNew">${T('c.newGame')}</button>
           </div>
         </div>
         <div class="chess-board" id="chBoard"></div>
-        <p class="hint">اضغط على القطعة ثم على المربع المطلوب • الأبيض يبدأ من الأسفل • البيادق تترقّى تلقائياً إلى وزير</p>
+        <p class="hint">${T('ch.hint')}</p>
       </div>`;
 
     const boardEl = root.querySelector('#chBoard');
@@ -202,8 +208,8 @@ export const chess = {
       const check = inCheck(board, turn);
       if (moves.length === 0) {
         over = true;
-        if (check) message = turn === 'w' ? 'كش مات! فاز الأسود 🏆' : 'كش مات! فاز الأبيض 🏆';
-        else message = 'تعادل — لا حركات متاحة';
+        if (check) message = T('ch.mate', { winner: turn === 'w' ? T('ch.black') : T('ch.white') });
+        else message = T('ch.noMoves');
         return 'over';
       }
       if (check) return 'check';
@@ -240,13 +246,13 @@ export const chess = {
         statusEl.textContent = message;
         statusEl.classList.add('win');
       } else {
-        const turnName = turn === 'w' ? 'الأبيض' : 'الأسود';
+        const turnName = turn === 'w' ? T('ch.white') : T('ch.black');
         const icon = turn === 'w' ? '♙' : '♟';
         if (state === 'check') {
-          statusEl.textContent = `⚠️ كش! دور ${turnName} ${icon}`;
+          statusEl.textContent = T('ch.check', { who: turnName, icon });
           statusEl.classList.add('check');
         } else {
-          statusEl.textContent = `دور ${turnName} ${icon}`;
+          statusEl.textContent = T('ch.turn', { who: turnName, icon });
         }
       }
       undoBtn.disabled = history.length === 0;
@@ -267,7 +273,7 @@ export const chess = {
         targets = [];
         if (captured && captured[1] === 'K') {
           over = true;
-          message = turn === 'w' ? 'فاز الأبيض 🏆' : 'فاز الأسود 🏆';
+          message = T('ch.kingWon', { winner: turn === 'w' ? T('ch.white') : T('ch.black') });
           render();
           return;
         }
