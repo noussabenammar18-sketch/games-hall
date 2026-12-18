@@ -1,3 +1,5 @@
+import { T, loc, LANGS, getLang, setLang, isRTL } from './i18n.js';
+import { getCarSettings, saveCarSettings, CAR_DEFAULTS } from './settings.js';
 import { snake } from './games/snake.js';
 import { pool } from './games/pool.js';
 import { chess } from './games/chess.js';
@@ -5,61 +7,221 @@ import { dominoes } from './games/dominoes.js';
 import { memory } from './games/memory.js';
 import { tictactoe } from './games/tictactoe.js';
 import { drive } from './games/drive.js';
+import { glowhockey } from './games/glowhockey.js';
+import { ballpool } from './games/ballpool.js';
 
-const GAMES = [snake, pool, chess, dominoes, memory, tictactoe, drive];
+const GAMES = [drive, glowhockey, ballpool, pool, snake, chess, dominoes, tictactoe, memory];
 const app = document.getElementById('app');
 let cleanup = null;
+let settingsReturn = null; // 'launcher' أو معرّف لعبة نعود إليها بعد الإعدادات
+let currentGameId = null;
 
-function showLauncher() {
+const backIcon = () => (isRTL() ? '→' : '←');
+const backLabel = () => `${backIcon()} ${T('app.back')}`;
+
+function runCleanup() {
   if (cleanup) {
     try { cleanup(); } catch (e) { /* ignore */ }
     cleanup = null;
   }
+}
+
+function gameCardHTML(g, opts = {}) {
+  return `
+    <button class="game-card" data-id="${g.id}" data-mp="${opts.multiplayer ? '1' : ''}" style="--c1:${g.c1};--c2:${g.c2}">
+      <span class="icon">${g.icon}</span>
+      <span class="title">${loc(g.title)}</span>
+      <span class="desc">${loc(g.desc)}</span>
+      ${opts.multiplayer ? `<span class="mp-badge">👥 ${T('friends.badge')}</span>` : ''}
+      <span class="play-tag">${T('app.play')}</span>
+    </button>`;
+}
+
+function showLauncher() {
+  runCleanup();
+  settingsReturn = null;
   window.scrollTo(0, 0);
+  const mpGames = GAMES.filter((g) => g.multiplayer);
   app.innerHTML = `
     <header class="hero">
-      <div class="hero-badge">🎮 ٧ ألعاب في مكان واحد</div>
-      <h1>صالة الألعاب</h1>
-      <p>اختر لعبة وابدأ اللعب</p>
+      <div class="top-actions">
+        <button class="pill" id="langBtn">🌐 ${T('nav.language')}</button>
+        <button class="pill" id="setBtn">⚙️ ${T('nav.settings')}</button>
+      </div>
+      <div class="hero-badge">🎮 ${T('app.badge', { n: GAMES.length })}</div>
+      <h1>${T('app.title')}</h1>
+      <p>${T('app.subtitle')}</p>
     </header>
     <main class="grid">
-      ${GAMES.map(
-        (g) => `
-        <button class="game-card" data-id="${g.id}" style="--c1:${g.c1};--c2:${g.c2}">
-          <span class="icon">${g.icon}</span>
-          <span class="title">${g.title}</span>
-          <span class="desc">${g.desc}</span>
-          <span class="play-tag">العب ←</span>
-        </button>`
-      ).join('')}
+      ${GAMES.map((g) => gameCardHTML(g)).join('')}
     </main>
-    <footer class="foot">أفضل النتائج تُحفظ تلقائياً في متصفحك${window.APP_VERSION ? ` · الإصدار ${window.APP_VERSION}` : ''}</footer>
+    <section class="friends">
+      <h2>${T('friends.title')}</h2>
+      <p>${T('friends.desc')}</p>
+      <div class="grid">
+        ${mpGames.map((g) => gameCardHTML(g, { multiplayer: true })).join('')}
+      </div>
+    </section>
+    <footer class="foot">${T('app.footer')}${window.APP_VERSION ? ` · ${T('app.version', { v: window.APP_VERSION })}` : ''}</footer>
   `;
+  document.title = T('app.title');
   app.querySelectorAll('.game-card').forEach((btn) => {
-    btn.addEventListener('click', () => showGame(btn.dataset.id));
+    btn.addEventListener('click', () => showGame(btn.dataset.id, { multiplayer: btn.dataset.mp === '1' }));
+  });
+  document.getElementById('langBtn').addEventListener('click', () => showLanguage());
+  document.getElementById('setBtn').addEventListener('click', () => showSettings('launcher'));
+}
+
+function showLanguage() {
+  runCleanup();
+  window.scrollTo(0, 0);
+  app.innerHTML = `
+    <div class="sub-view">
+      <div class="game-top">
+        <button class="back-btn" id="backBtn">${backLabel()}</button>
+        <h2>🌐 ${T('lang.title')}</h2>
+      </div>
+      <div class="game-root">
+        <p class="sub-lead">${T('lang.subtitle')}</p>
+        <div class="lang-grid">
+          ${LANGS.map(
+            (l) => `
+            <button class="lang-card ${l.id === getLang() ? 'active' : ''}" data-lang="${l.id}">
+              <span class="lang-flag">${l.flag}</span>
+              <span class="lang-name">${l.name}</span>
+              ${l.id === getLang() ? '<span class="lang-check">✓</span>' : ''}
+            </button>`
+          ).join('')}
+        </div>
+      </div>
+    </div>`;
+  document.getElementById('backBtn').addEventListener('click', showLauncher);
+  app.querySelectorAll('.lang-card').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      setLang(btn.dataset.lang);
+      showLanguage();
+    });
   });
 }
 
-function showGame(id) {
+function showSettings(returnTo) {
+  runCleanup();
+  settingsReturn = returnTo || 'launcher';
+  window.scrollTo(0, 0);
+  const s = getCarSettings();
+
+  const optBtn = (group, value, label) =>
+    `<button class="opt ${s[group] === value ? 'active' : ''}" data-group="${group}" data-value="${value}">${label}</button>`;
+
+  app.innerHTML = `
+    <div class="sub-view">
+      <div class="game-top">
+        <button class="back-btn" id="backBtn">${backLabel()}</button>
+        <h2>⚙️ ${T('set.title')}</h2>
+      </div>
+      <div class="game-root settings-root">
+        <section class="set-section">
+          <h3>🚗 ${T('set.car')}</h3>
+
+          <div class="set-row">
+            <div class="set-label">${T('set.style')}</div>
+            <div class="opt-group">
+              ${optBtn('scheme', 'buttons', `🎮 ${T('set.buttons')}`)}
+              ${optBtn('scheme', 'wheel', `🛞 ${T('set.wheel')}`)}
+              ${optBtn('scheme', 'drag', `👆 ${T('set.drag')}`)}
+            </div>
+            <p class="set-desc">${T('set.' + s.scheme + 'Desc')}</p>
+          </div>
+
+          <div class="set-row">
+            <div class="set-label">${T('set.size')}</div>
+            <div class="opt-group">
+              ${optBtn('size', 's', T('set.small'))}
+              ${optBtn('size', 'm', T('set.medium'))}
+              ${optBtn('size', 'l', T('set.large'))}
+            </div>
+          </div>
+
+          <div class="set-row">
+            <div class="set-label">${T('set.sens')}</div>
+            <div class="opt-group">
+              ${optBtn('sensitivity', 1, T('set.low'))}
+              ${optBtn('sensitivity', 2, T('set.normal'))}
+              ${optBtn('sensitivity', 3, T('set.high'))}
+            </div>
+          </div>
+
+          <div class="set-row set-toggle-row">
+            <div>
+              <div class="set-label">${T('set.swap')}</div>
+              <p class="set-desc">${T('set.swapDesc')}</p>
+            </div>
+            <button class="toggle ${s.swap ? 'on' : ''}" id="swapToggle" role="switch" aria-checked="${s.swap}">${s.swap ? '✓' : ''}</button>
+          </div>
+        </section>
+
+        <div class="set-actions">
+          <button class="btn ghost" id="resetBtn">${T('set.reset')}</button>
+          <button class="btn" id="doneBtn">${T('set.done')}</button>
+        </div>
+        <p class="hint">${T('set.note')}</p>
+      </div>
+    </div>`;
+
+  const apply = (patch) => {
+    const cur = getCarSettings();
+    saveCarSettings({ ...cur, ...patch });
+    showSettings(settingsReturn);
+  };
+
+  document.getElementById('backBtn').addEventListener('click', () => goBackFromSettings());
+  document.getElementById('doneBtn').addEventListener('click', () => goBackFromSettings());
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    saveCarSettings({ ...CAR_DEFAULTS });
+    showSettings(settingsReturn);
+  });
+  document.getElementById('swapToggle').addEventListener('click', () => {
+    apply({ swap: !getCarSettings().swap });
+  });
+  app.querySelectorAll('.opt').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const g = btn.dataset.group;
+      const val = g === 'sensitivity' ? Number(btn.dataset.value) : btn.dataset.value;
+      apply({ [g]: val });
+    });
+  });
+}
+
+function goBackFromSettings() {
+  const back = settingsReturn;
+  settingsReturn = null;
+  if (back && back !== 'launcher') showGame(back);
+  else showLauncher();
+}
+
+function showGame(id, opts = {}) {
   const game = GAMES.find((g) => g.id === id);
   if (!game) return;
-  if (cleanup) {
-    try { cleanup(); } catch (e) { /* ignore */ }
-    cleanup = null;
-  }
+  runCleanup();
+  settingsReturn = null;
+  currentGameId = id;
   window.scrollTo(0, 0);
   app.innerHTML = `
     <div class="game-view" style="--c1:${game.c1};--c2:${game.c2}">
       <div class="game-top">
-        <button class="back-btn" id="backBtn">→ رجوع</button>
-        <h2>${game.icon} ${game.title}</h2>
+        <button class="back-btn" id="backBtn">${backLabel()}</button>
+        <h2>${game.icon} ${loc(game.title)}</h2>
       </div>
       <div class="game-root" id="gameRoot"></div>
     </div>`;
   document.getElementById('backBtn').addEventListener('click', showLauncher);
   const root = document.getElementById('gameRoot');
-  cleanup = game.mount(root) || null;
+  cleanup = game.mount(root, { multiplayer: !!opts.multiplayer }) || null;
 }
+
+window.addEventListener('open-car-settings', () => {
+  if (currentGameId) showSettings(currentGameId);
+});
 
 showLauncher();
 

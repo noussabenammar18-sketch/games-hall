@@ -1,4 +1,6 @@
-// إكس أو - اللاعب X ضد الكمبيوتر O
+// لعبة إكس أو - اللاعب X ضد الكمبيوتر O، أو لاعبان على نفس الجهاز
+import { T } from '../i18n.js';
+
 const LINES = [
   [0, 1, 2], [3, 4, 5], [6, 7, 8],
   [0, 3, 6], [1, 4, 7], [2, 5, 8],
@@ -59,44 +61,82 @@ function bestMove(b) {
 
 export const tictactoe = {
   id: 'tictactoe',
-  title: 'إكس أو',
+  multiplayer: true,
+  title: { ar: 'إكس أو', en: 'Tic-Tac-Toe', fr: 'Morpion' },
   icon: '❌',
-  desc: 'تحدَّ الكمبيوتر في لعبة ثلاثية الأبعاد... بل ثلاثية المربعات',
+  desc: {
+    ar: 'تحدَّ الكمبيوتر أو العب مع صديق على نفس الجهاز',
+    en: 'Play against the computer or a friend on the same device',
+    fr: 'Joue contre l’ordinateur ou un ami sur le même appareil',
+  },
   c1: '#0ea5e9',
   c2: '#0c4a6e',
-  mount(root) {
+  mount(root, opts = {}) {
+    let mode = opts.multiplayer ? '2p' : 'cpu';
     root.innerHTML = `
       <div class="ttt-wrap">
-        <div class="ttt-score">
-          <div class="chip">فوزك: <b id="tttW">0</b></div>
-          <div class="chip">تعادل: <b id="tttD">0</b></div>
-          <div class="chip">خسارتك: <b id="tttL">0</b></div>
+        <div class="mode-bar">
+          <button class="mode-btn" data-mode="cpu">🤖 ${T('c.vsCpu')}</button>
+          <button class="mode-btn" data-mode="2p">👥 ${T('c.twoPlayers')}</button>
         </div>
-        <div class="ttt-status" id="tttStatus">دورك — أنت ❌</div>
+        <div class="ttt-score" id="tttScore"></div>
+        <div class="ttt-status" id="tttStatus"></div>
         <div class="ttt-grid" id="tttGrid"></div>
-        <button class="btn small" id="tttNew">لعبة جديدة</button>
-        <p class="hint">أنت تلعب بـ ❌ والكمبيوتر بـ ⭕</p>
+        <button class="btn small" id="tttNew">${T('c.newGame')}</button>
+        <p class="hint" id="tttHint"></p>
       </div>`;
 
     const grid = root.querySelector('#tttGrid');
     const statusEl = root.querySelector('#tttStatus');
-    const wEl = root.querySelector('#tttW');
-    const dEl = root.querySelector('#tttD');
-    const lEl = root.querySelector('#tttL');
+    const scoreEl = root.querySelector('#tttScore');
+    const hintEl = root.querySelector('#tttHint');
 
-    let board, active, wins = 0, draws = 0, losses = 0, aiTimer = null, destroyed = false;
+    let board = Array(9).fill('');
+    let active = true;
+    let turn = 'X';
+    let aiTimer = null;
+    let destroyed = false;
+    const scores = {
+      cpu: { win: 0, draw: 0, lose: 0 },
+      p2: { x: 0, draw: 0, o: 0 },
+    };
+
+    function paintScores() {
+      if (mode === 'cpu') {
+        const s = scores.cpu;
+        scoreEl.innerHTML = `
+          <div class="chip">${T('tt.wins')}: <b>${s.win}</b></div>
+          <div class="chip">${T('tt.draws')}: <b>${s.draw}</b></div>
+          <div class="chip">${T('tt.losses')}: <b>${s.lose}</b></div>`;
+      } else {
+        const s = scores.p2;
+        scoreEl.innerHTML = `
+          <div class="chip">${T('tt.p1Wins')}: <b>${s.x}</b></div>
+          <div class="chip">${T('tt.draws')}: <b>${s.draw}</b></div>
+          <div class="chip">${T('tt.p2Wins')}: <b>${s.o}</b></div>`;
+      }
+    }
+
+    function setStatusTurn() {
+      if (mode === 'cpu') statusEl.textContent = T('tt.yourTurn');
+      else statusEl.textContent = turn === 'X' ? T('tt.turnP1') : T('tt.turnP2');
+    }
 
     function newRound() {
       clearTimeout(aiTimer);
       board = Array(9).fill('');
       active = true;
-      statusEl.textContent = 'دورك — أنت ❌';
+      turn = 'X';
+      root.querySelectorAll('.mode-btn').forEach((b) => b.classList.toggle('active', b.dataset.mode === mode));
+      hintEl.textContent = mode === 'cpu' ? T('tt.hintCpu') : T('tt.hint2p');
+      paintScores();
+      setStatusTurn();
       grid.innerHTML = '';
       for (let i = 0; i < 9; i++) {
         const b = document.createElement('button');
         b.className = 'ttt-cell';
         b.dataset.i = i;
-        b.setAttribute('aria-label', 'مربع ' + (i + 1));
+        b.setAttribute('aria-label', T('tt.cell', { n: i + 1 }));
         grid.appendChild(b);
       }
     }
@@ -109,34 +149,45 @@ export const tictactoe = {
       });
     }
 
-    function finish(result, line) {
+    function finish(w, line) {
       active = false;
       if (line) {
         for (const i of line) grid.querySelector(`[data-i="${i}"]`)?.classList.add('win');
       }
-      if (result === 'win') {
-        wins++;
-        wEl.textContent = wins;
-        statusEl.textContent = '🎉 فزت! أحسنت.';
-      } else if (result === 'lose') {
-        losses++;
-        lEl.textContent = losses;
-        statusEl.textContent = '😅 الخصم فاز هذه المرة. حاول مجدداً.';
+      if (mode === 'cpu') {
+        if (!w) {
+          scores.cpu.draw++;
+          statusEl.textContent = T('tt.draw');
+        } else if (w.winner === 'X') {
+          scores.cpu.win++;
+          statusEl.textContent = T('tt.youWin');
+        } else {
+          scores.cpu.lose++;
+          statusEl.textContent = T('tt.youLose');
+        }
       } else {
-        draws++;
-        dEl.textContent = draws;
-        statusEl.textContent = '🤝 تعادل!';
+        if (!w) {
+          scores.p2.draw++;
+          statusEl.textContent = T('tt.draw');
+        } else if (w.winner === 'X') {
+          scores.p2.x++;
+          statusEl.textContent = T('tt.p1Win');
+        } else {
+          scores.p2.o++;
+          statusEl.textContent = T('tt.p2Win');
+        }
       }
+      paintScores();
     }
 
     function check() {
       const w = winnerOf(board);
       if (w) {
-        finish(w.winner === 'X' ? 'win' : 'lose', w.line);
+        finish(w, w.line);
         return true;
       }
       if (board.every(Boolean)) {
-        finish('draw', null);
+        finish(null, null);
         return true;
       }
       return false;
@@ -147,11 +198,21 @@ export const tictactoe = {
       if (!cell || !active) return;
       const i = Number(cell.dataset.i);
       if (board[i]) return;
+
+      if (mode === '2p') {
+        board[i] = turn;
+        paint();
+        if (check()) return;
+        turn = turn === 'X' ? 'O' : 'X';
+        setStatusTurn();
+        return;
+      }
+
       board[i] = 'X';
       paint();
       if (check()) return;
       active = false;
-      statusEl.textContent = 'الخصم يفكر...';
+      statusEl.textContent = T('tt.cpuThinking');
       aiTimer = setTimeout(() => {
         if (destroyed) return;
         const move = bestMove(board);
@@ -159,12 +220,19 @@ export const tictactoe = {
         paint();
         if (check()) return;
         active = true;
-        statusEl.textContent = 'دورك — أنت ❌';
+        setStatusTurn();
       }, 350);
     }
 
     grid.addEventListener('click', onClick);
     root.querySelector('#tttNew').addEventListener('click', newRound);
+    root.querySelectorAll('.mode-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (mode === btn.dataset.mode) return;
+        mode = btn.dataset.mode;
+        newRound();
+      });
+    });
 
     newRound();
 
