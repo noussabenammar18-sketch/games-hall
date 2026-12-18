@@ -9,8 +9,9 @@ import { tictactoe } from './games/tictactoe.js';
 import { drive } from './games/drive.js';
 import { glowhockey } from './games/glowhockey.js';
 import { ballpool } from './games/ballpool.js';
+import { ludo } from './games/ludo.js';
 
-const GAMES = [drive, glowhockey, ballpool, pool, snake, chess, dominoes, tictactoe, memory];
+const GAMES = [drive, glowhockey, ballpool, pool, ludo, snake, chess, dominoes, tictactoe, memory];
 const app = document.getElementById('app');
 let cleanup = null;
 let settingsReturn = null; // 'launcher' أو معرّف لعبة نعود إليها بعد الإعدادات

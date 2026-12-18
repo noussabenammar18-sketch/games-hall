@@ -1,5 +1,5 @@
 // عامل الخدمة: يخزن ملفات التطبيق ليعمل دون إنترنت
-const CACHE = 'games-hall-v4';
+const CACHE = 'games-hall-v5';
 const ASSETS = [
   './',
   './index.html',
@@ -22,6 +22,7 @@ const ASSETS = [
   './js/games/drive.js',
   './js/games/glowhockey.js',
   './js/games/ballpool.js',
+  './js/games/ludo.js',
 ];
 
 self.addEventListener('install', (event) => {

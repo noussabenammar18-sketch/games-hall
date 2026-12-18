@@ -2,7 +2,7 @@
   "name": "games-hall",
   "version": "1.0.0",
   "private": true,
-  "description": "صالة الألعاب - تسع ألعاب في تطبيق واحد",
+  "description": "صالة الألعاب - عشر ألعاب في تطبيق واحد",
   "scripts": {
     "start": "node server.js",
     "icons": "python3 tools/make_icons.py",
