@@ -65,6 +65,7 @@ export const glowhockey = {
     let st;
     let raf = 0;
     let last = 0;
+    let acc = 0;
     let destroyed = false;
     let flash = 0;
     let flashColor = '#fff';
