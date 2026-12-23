@@ -1,5 +1,6 @@
 // حوض الكور - محاكاة فيزيائية بسيطة
 import { T } from '../i18n.js';
+import { sfx } from '../sfx.js';
 const COLORS = [
   '#ef4444', '#f59e0b', '#facc15', '#22c55e', '#06b6d4', '#3b82f6',
   '#8b5cf6', '#ec4899', '#f97316', '#14b8a6', '#e11d48', '#84cc16',
@@ -108,6 +109,7 @@ export const pool = {
       const rvy = b.vy - a.vy;
       const vn = rvx * nx + rvy * ny;
       if (vn > 0) return;
+      if (-vn > 0.45) sfx.hit();
       const e = 0.92;
       const j = (-(1 + e) * vn) / (1 / ma + 1 / mb);
       const ix = j * nx;
@@ -133,18 +135,19 @@ export const pool = {
           b.y += b.vy / sub;
           b.rot += b.spin;
           // الحواف
-          if (b.x - b.r < 0) { b.x = b.r; if (b.vx < 0) b.vx = -b.vx * 0.8; }
-          if (b.x + b.r > W) { b.x = W - b.r; if (b.vx > 0) b.vx = -b.vx * 0.8; }
+          if (b.x - b.r < 0) { b.x = b.r; if (b.vx < 0) { b.vx = -b.vx * 0.8; if (b.vx > 1.2) sfx.bounce(); } }
+          if (b.x + b.r > W) { b.x = W - b.r; if (b.vx > 0) { b.vx = -b.vx * 0.8; if (b.vx < -1.2) sfx.bounce(); } }
           if (b.y + b.r > H) {
             b.y = H - b.r;
             if (b.vy > 0) {
               b.vy = -b.vy * 0.7;
+              if (b.vy > 0.9) sfx.bounce();
               if (Math.abs(b.vy) < 0.7) b.vy = 0;
             }
             b.vx *= 0.985;
             b.spin *= 0.96;
           }
-          if (b.y - b.r < 0) { b.y = b.r; if (b.vy < 0) b.vy = -b.vy * 0.8; }
+          if (b.y - b.r < 0) { b.y = b.r; if (b.vy < 0) { b.vy = -b.vy * 0.8; if (b.vy > 1.2) sfx.bounce(); } }
         }
         // تصادم الكور مع بعضها
         for (let i = 0; i < balls.length; i++) {
@@ -257,9 +260,11 @@ export const pool = {
         hit.vy = 0;
         movePrev = performance.now();
         movePrevPos = p;
+        sfx.click();
       } else {
         const r = rand(14, 26);
         addBall(p.x, p.y, r, rand(-1, 1), -1);
+        sfx.pop();
         updateCount();
       }
     }
@@ -291,6 +296,7 @@ export const pool = {
       b.vx = Math.max(-max, Math.min(max, b.vx * 1.05));
       b.vy = Math.max(-max, Math.min(max, b.vy * 1.05));
       b.spin = b.vx * 0.004;
+      if (Math.hypot(b.vx, b.vy) > 6) sfx.launch();
     }
 
     canvas.addEventListener('pointerdown', onDown);
@@ -303,9 +309,13 @@ export const pool = {
         const r = rand(12, 26);
         addBall(rand(r, W - r), rand(r, H * 0.4), r);
       }
+      sfx.pop();
       updateCount();
     };
-    const onReset = () => fill();
+    const onReset = () => {
+      sfx.click();
+      fill();
+    };
     root.querySelector('#plAdd').addEventListener('click', onAdd);
     root.querySelector('#plReset').addEventListener('click', onReset);
 

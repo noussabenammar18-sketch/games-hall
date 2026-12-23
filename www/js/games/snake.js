@@ -1,5 +1,6 @@
 // لعبة الثعبان
 import { T } from '../i18n.js';
+import { sfx } from '../sfx.js';
 const COLS = 22;
 const ROWS = 22;
 const CELL = 20; // 440px
@@ -124,6 +125,7 @@ export const snake = {
 
     function togglePause() {
       if (!alive) return;
+      sfx.click();
       paused = !paused;
       pauseBtn.textContent = paused ? T('c.resume') : T('c.pause');
       if (paused) {
@@ -138,6 +140,7 @@ export const snake = {
 
     function gameOver(reason) {
       alive = false;
+      sfx.lose();
       if (score > best) {
         best = score;
         localStorage.setItem('hub_snake_best', String(best));
@@ -167,6 +170,7 @@ export const snake = {
       }
       body.unshift(head);
       if (eating) {
+        sfx.eat();
         score += 10;
         scoreEl.textContent = score;
         if (score > best) bestEl.textContent = score;
@@ -270,7 +274,10 @@ export const snake = {
       queueDir(...dirMap[b.dataset.dir]);
     };
     root.querySelector('.dpad').addEventListener('click', onDpad);
-    const onRestart = () => reset();
+    const onRestart = () => {
+      sfx.click();
+      reset();
+    };
     root.querySelector('#snRestart').addEventListener('click', onRestart);
     root.querySelector('#snRestartTop').addEventListener('click', onRestart);
     pauseBtn.addEventListener('click', togglePause);
