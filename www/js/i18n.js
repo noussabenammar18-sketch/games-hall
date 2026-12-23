@@ -245,6 +245,48 @@ const DICT = {
   'lu.hint': ['اضغط الزهر ثم اختر القطعة • 6 تُخرج قطعة من القاعدة وتمنح رمياً إضافياً • إرسال قطعة خصم إلى قاعدتها يمنح رمياً إضافياً • تحتاج رقماً مضبوطاً لدخول البيت', 'Tap the die, then pick a token • A 6 brings a token out and gives an extra roll • Sending an opponent token home gives an extra roll • You need the exact number to enter home', 'Touche le dé puis choisis une pièce • Un 6 sort une pièce et donne un lancer en plus • Renvoyer une pièce adverse donne un lancer en plus • Il faut le nombre exact pour entrer à la maison'],
   'lu.boardAria': ['لوحة اللودو', 'Ludo board', 'Plateau de Ludo'],
   'lu.rollAria': ['رمي الزهر', 'Roll the die', 'Lancer le dé'],
+
+  't2048.hint': ['استخدم الأسهم أو WASD أو الأزرار • اسحب على اللوحة أيضاً', 'Use arrows, WASD or the buttons • You can also swipe on the board', 'Utilise les flèches, WASD ou les boutons • Tu peux aussi glisser sur le plateau'],
+  't2048.win': ['🎉 وصلت إلى 2048! يمكنك المتابعة.', '🎉 You reached 2048! You can keep going.', '🎉 Tu as atteint 2048 ! Tu peux continuer.'],
+  't2048.over': ['انتهت اللعبة', 'Game over', 'Partie terminée'],
+  't2048.overMsg': ['نقاطك: {score}', 'Score: {score}', 'Score : {score}'],
+
+  'c4.turn1': ['دور اللاعب الأحمر', 'Red’s turn', 'Aux rouges de jouer'],
+  'c4.turn2': ['دور اللاعب الأصفر', 'Yellow’s turn', 'Aux jaunes de jouer'],
+  'c4.yourTurn': ['دورك — الأحمر', 'Your turn — Red', 'À toi — rouge'],
+  'c4.thinking': ['الكمبيوتر يفكر...', 'Computer is thinking...', 'L’ordinateur réfléchit...'],
+  'c4.youWin': ['🏆 فزت! أربعة على التوالي.', '🏆 You win! Connect four.', '🏆 Tu gagnes ! Quatre alignés.'],
+  'c4.youLose': ['😅 الكمبيوتر فاز هذه المرة.', '😅 The computer wins this time.', '😅 L’ordinateur gagne cette fois.'],
+  'c4.p1Win': ['🏆 فاز اللاعب الأحمر!', '🏆 Red wins!', '🏆 Les rouges gagnent !'],
+  'c4.p2Win': ['🏆 فاز اللاعب الأصفر!', '🏆 Yellow wins!', '🏆 Les jaunes gagnent !'],
+  'c4.draw': ['🤝 تعادل!', '🤝 Draw!', '🤝 Égalité !'],
+  'c4.hint': ['اضغط على أي عمود لإسقاط قطعتك • صفّ أربع قطع أفقياً أو عمودياً أو قطرياً لتفوز', 'Tap a column to drop your piece • Line up four in a row, column or diagonal to win', 'Touche une colonne pour lâcher ton jeton • Aligne quatre jetons en ligne, colonne ou diagonale pour gagner'],
+
+  'ms.best': ['الأفضل', 'Best', 'Record'],
+  'ms.flag': ['وضع العلم', 'Flag mode', 'Mode drapeau'],
+  'ms.win': ['🎉 فزت! أنهيت اللعبة في {sec} ثانية.', '🎉 You win! Finished in {sec} seconds.', '🎉 Tu gagnes ! Terminé en {sec} secondes.'],
+  'ms.lose': ['💥 انفجرت! حاول مجدداً.', '💥 Boom! Try again.', '💥 Boom ! Réessaie.'],
+  'ms.easy': ['سهل', 'Easy', 'Facile'],
+  'ms.medium': ['متوسط', 'Medium', 'Moyen'],
+  'ms.hard': ['صعب', 'Hard', 'Difficile'],
+  'ms.hint': ['اضغط لكشف المربع • اضغط مطولاً أو بزر الفأرة الأيمن لوضع علم 🚩 • الأرقام تدل على عدد الألغام المجاورة', 'Tap to open a square • Long-press or right-click to place a flag 🚩 • Numbers show adjacent mines', 'Touche pour ouvrir une case • Appui long ou clic droit pour poser un drapeau 🚩 • Les nombres indiquent les mines voisines'],
+
+  'pg.you': ['أنت', 'You', 'Toi'],
+  'pg.p2': ['اللاعب 2', 'Player 2', 'Joueur 2'],
+  'pg.cpu': ['الكمبيوتر', 'Computer', 'Ordinateur'],
+  'pg.firstTo': ['أول من يسجّل {n} أهداف', 'First to {n} goals', 'Premier à {n} buts'],
+  'pg.winYou': ['🏆 فزت!', '🏆 You win!', '🏆 Tu gagnes !'],
+  'pg.winP1': ['🏆 فاز اللاعب 1!', '🏆 Player 1 wins!', '🏆 Le joueur 1 gagne !'],
+  'pg.winP2': ['🏆 فاز اللاعب 2!', '🏆 Player 2 wins!', '🏆 Le joueur 2 gagne !'],
+  'pg.winCpu': ['🏆 فاز الكمبيوتر!', '🏆 Computer wins!', '🏆 L’ordinateur gagne !'],
+  'pg.hintCpu': ['حرّك مضربك باللمس أو بالفأرة أو بمفتاحَي W/S • أول من يسجّل 7 أهداف يفوز', 'Move your paddle by touch, mouse or W/S keys • First to 7 goals wins', 'Déplace ta raquette au doigt, à la souris ou avec W/S • Premier à 7 buts gagne'],
+  'pg.hint2p': ['اللاعب 1 (يسار): W/S أو لمس النصف الأيسر • اللاعب 2 (يمين): الأسهم أو لمس النصف الأيمن', 'Player 1 (left): W/S or touch the left half • Player 2 (right): arrow keys or touch the right half', 'Joueur 1 (gauche) : W/S ou toucher la moitié gauche • Joueur 2 (droite) : flèches ou toucher la moitié droite'],
+
+  'br.level': ['المستوى', 'Level', 'Niveau'],
+  'br.over': ['💥 انتهت اللعبة', '💥 Game over', '💥 Partie terminée'],
+  'br.overMsg': ['نقاطك: {score} • المستوى: {level}', 'Score: {score} • Level: {level}', 'Score : {score} • Niveau : {level}'],
+  'br.tapStart': ['اضغط أو اضغط مسافة لإطلاق الكرة', 'Tap or press Space to launch the ball', 'Touche ou appuie sur Espace pour lancer la balle'],
+  'br.hint': ['حرّك المضرب باللمس أو بالفأرة أو بالأسهم • اكسر كل الطوب لترتقي للمستوى التالي دون أن تسقط الكرة', 'Move the paddle by touch, mouse or arrow keys • Break all bricks to reach the next level without dropping the ball', 'Déplace la raquette au doigt, à la souris ou avec les flèches • Casse toutes les briques pour passer au niveau suivant sans perdre la balle'],
 };
 
 const ORDER = ['ar', 'en', 'fr'];
@@ -273,7 +315,9 @@ export function applyLang() {
 export function setLang(id) {
   if (!LANGS.some((l) => l.id === id)) return;
   lang = id;
-  try { localStorage.setItem(KEY, id); } catch (e) { /* ignore */ }
+  try {
+    localStorage.setItem(KEY, id);
+  } catch (e) { /* ignore */ }
   applyLang();
 }
 
