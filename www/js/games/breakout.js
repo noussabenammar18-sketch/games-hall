@@ -1,5 +1,6 @@
 // كسّار الطوب - اكسر كل الطوب بالمضرب والكرة دون أن تسقط الكرة
 import { T } from '../i18n.js';
+import { sfx } from '../sfx.js';
 
 const W = 480;
 const H = 560;
@@ -122,6 +123,7 @@ export const breakout = {
 
     function launch() {
       if (over || !ballOnPaddle) return;
+      sfx.launch();
       ballOnPaddle = false;
       const ang = (Math.random() * 2 - 1) * 0.5;
       ball.vx = speed * Math.sin(ang);
@@ -144,6 +146,7 @@ export const breakout = {
 
     function gameOver() {
       over = true;
+      sfx.lose();
       if (score > best) {
         best = score;
         try {
@@ -182,13 +185,16 @@ export const breakout = {
         if (ball.x - BALL_R < 0) {
           ball.x = BALL_R;
           ball.vx = Math.abs(ball.vx);
+          sfx.bounce();
         } else if (ball.x + BALL_R > W) {
           ball.x = W - BALL_R;
           ball.vx = -Math.abs(ball.vx);
+          sfx.bounce();
         }
         if (ball.y - BALL_R < 0) {
           ball.y = BALL_R;
           ball.vy = Math.abs(ball.vy);
+          sfx.bounce();
         }
 
         // المضرب
@@ -204,6 +210,7 @@ export const breakout = {
           ball.vx = speed * Math.sin(ang);
           ball.vy = -speed * Math.cos(ang);
           ball.y = PADDLE_Y - BALL_R;
+          sfx.hit();
         }
 
         // الطوب
@@ -215,6 +222,7 @@ export const breakout = {
           const ddy = ball.y - cy;
           if (ddx * ddx + ddy * ddy > BALL_R * BALL_R) continue;
           b.alive = false;
+          sfx.brick();
           score += 10;
           scoreEl.textContent = String(score);
           if (score > best) {
@@ -238,6 +246,7 @@ export const breakout = {
             gameOver();
             return;
           }
+          sfx.fall();
           resetBall();
           return;
         }
@@ -246,6 +255,7 @@ export const breakout = {
       // انتهاء المستوى
       if (bricks.every((b) => !b.alive)) {
         level++;
+        sfx.level();
         speed = Math.min(8.4, speed + 0.5);
         buildBricks();
         resetBall();
@@ -342,8 +352,14 @@ export const breakout = {
       movePaddleTo(pointerX(e));
     });
 
-    root.querySelector('#brRestart').addEventListener('click', newGame);
-    root.querySelector('#brAgain').addEventListener('click', newGame);
+    root.querySelector('#brRestart').addEventListener('click', () => {
+      sfx.click();
+      newGame();
+    });
+    root.querySelector('#brAgain').addEventListener('click', () => {
+      sfx.click();
+      newGame();
+    });
 
     document.addEventListener('keydown', onKeyDown);
     document.addEventListener('keyup', onKeyUp);

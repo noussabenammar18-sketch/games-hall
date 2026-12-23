@@ -1,5 +1,6 @@
 // الشطرنج - لاعبين على نفس الجهاز (بدون تبييت أو أخذ بالجواز)
 import { T } from '../i18n.js';
+import { sfx } from '../sfx.js';
 const GLYPH = {
   wK: '♔', wQ: '♕', wR: '♖', wB: '♗', wN: '♘', wP: '♙',
   bK: '♚', bQ: '♛', bR: '♜', bB: '♝', bN: '♞', bP: '♟',
@@ -273,12 +274,17 @@ export const chess = {
         targets = [];
         if (captured && captured[1] === 'K') {
           over = true;
+          sfx.win();
           message = T('ch.kingWon', { winner: turn === 'w' ? T('ch.white') : T('ch.black') });
           render();
           return;
         }
         turn = turn === 'w' ? 'b' : 'w';
         const st = checkGameState();
+        if (captured) sfx.hit();
+        else sfx.move();
+        if (st === 'over') sfx.win();
+        else if (st === 'check') sfx.check();
         if (st !== 'over') render();
         else render();
         return;
@@ -293,6 +299,7 @@ export const chess = {
         } else {
           selected = i;
           targets = legalMoves(board, i);
+          sfx.select();
         }
         render();
       } else {
@@ -304,6 +311,7 @@ export const chess = {
 
     function undo() {
       if (!history.length) return;
+      sfx.click();
       const prev = history.pop();
       board = prev.board;
       turn = prev.turn;
@@ -316,7 +324,10 @@ export const chess = {
     }
 
     boardEl.addEventListener('click', onClick);
-    root.querySelector('#chNew').addEventListener('click', newGame);
+    root.querySelector('#chNew').addEventListener('click', () => {
+      sfx.click();
+      newGame();
+    });
     undoBtn.addEventListener('click', undo);
 
     newGame();
