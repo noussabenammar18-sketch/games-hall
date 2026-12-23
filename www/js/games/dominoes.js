@@ -1,5 +1,6 @@
 // الدومينو - ضد الكمبيوتر أو لاعبان على نفس الجهاز (قواعد البلوك البسيطة)
 import { T } from '../i18n.js';
+import { sfx } from '../sfx.js';
 
 const PIP_POS = {
   0: [],
@@ -120,6 +121,7 @@ export const dominoes = {
       if (chain.length === 0) chain.push(oriented);
       else if (side === 'left') chain.unshift(oriented);
       else chain.push(oriented);
+      sfx.place();
     }
 
     const sum = (hand) => hand.reduce((s, t) => s + t.a + t.b, 0);
@@ -130,6 +132,11 @@ export const dominoes = {
       pendingTile = null;
       const p1 = sum(hands.p1);
       const p2 = sum(hands.p2);
+      if (p1 === p2) sfx.draw();
+      else if (isCpuMatch()) {
+        if (p1 < p2) sfx.win();
+        else sfx.lose();
+      } else sfx.win();
       if (isCpuMatch()) {
         if (p1 < p2) status = T('dm.closedWin', { mine: p1, theirs: p2 });
         else if (p2 < p1) status = T('dm.closedLose', { mine: p1, theirs: p2 });
@@ -157,6 +164,8 @@ export const dominoes = {
       if (hands[who].length === 0) {
         over = true;
         turn = 'none';
+        if (isCpuMatch() && who !== 'p1') sfx.lose();
+        else sfx.win();
         if (isCpuMatch()) status = who === 'p1' ? T('dm.win') : T('dm.lose');
         else status = T('dm.pWon', { name: nameOf(who) });
         render();
@@ -202,6 +211,7 @@ export const dominoes = {
       if (!f.left && !f.right) return;
       if (f.left && f.right && chain.length > 0) {
         pendingTile = tile;
+        sfx.click();
         render();
         return;
       }
@@ -219,6 +229,7 @@ export const dominoes = {
       if (!canAct() || boneyard.length === 0 || pendingTile) return;
       if (currentHand().some(isPlayable)) return;
       hands[turn].push(boneyard.pop());
+      sfx.flip();
       const playable = currentHand().some(isPlayable);
       status = playable ? T('dm.drewPlayable') : T('dm.drewNot');
       render();
@@ -228,6 +239,7 @@ export const dominoes = {
       if (!canAct() || pendingTile) return;
       if (boneyard.length > 0 && !currentHand().some(isPlayable)) return; // يجب السحب أولاً
       if (currentHand().some(isPlayable)) return;
+      sfx.click();
       passes++;
       if (passes >= 2) {
         finishBlock();
@@ -337,6 +349,7 @@ export const dominoes = {
       const modeBtn = e.target.closest('.mode-btn');
       if (modeBtn) {
         if (mode !== modeBtn.dataset.mode) {
+          sfx.click();
           mode = modeBtn.dataset.mode;
           newGame();
         }
@@ -362,7 +375,10 @@ export const dominoes = {
       }
       if (e.target.closest('#domDraw')) playerDraw();
       else if (e.target.closest('#domPass')) playerPass();
-      else if (e.target.closest('#domNew')) newGame();
+      else if (e.target.closest('#domNew')) {
+        sfx.click();
+        newGame();
+      }
     }
 
     wrap.addEventListener('click', onClick);

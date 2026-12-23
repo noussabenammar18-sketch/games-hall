@@ -1,5 +1,6 @@
 // لعبة إكس أو - اللاعب X ضد الكمبيوتر O، أو لاعبان على نفس الجهاز
 import { T } from '../i18n.js';
+import { sfx } from '../sfx.js';
 
 const LINES = [
   [0, 1, 2], [3, 4, 5], [6, 7, 8],
@@ -151,6 +152,11 @@ export const tictactoe = {
 
     function finish(w, line) {
       active = false;
+      if (!w) sfx.draw();
+      else if (mode === 'cpu') {
+        if (w.winner === 'X') sfx.win();
+        else sfx.lose();
+      } else sfx.win();
       if (line) {
         for (const i of line) grid.querySelector(`[data-i="${i}"]`)?.classList.add('win');
       }
@@ -201,6 +207,7 @@ export const tictactoe = {
 
       if (mode === '2p') {
         board[i] = turn;
+        sfx.place();
         paint();
         if (check()) return;
         turn = turn === 'X' ? 'O' : 'X';
@@ -209,6 +216,7 @@ export const tictactoe = {
       }
 
       board[i] = 'X';
+      sfx.place();
       paint();
       if (check()) return;
       active = false;
@@ -216,7 +224,10 @@ export const tictactoe = {
       aiTimer = setTimeout(() => {
         if (destroyed) return;
         const move = bestMove(board);
-        if (move >= 0) board[move] = 'O';
+        if (move >= 0) {
+          board[move] = 'O';
+          sfx.select();
+        }
         paint();
         if (check()) return;
         active = true;
@@ -225,10 +236,14 @@ export const tictactoe = {
     }
 
     grid.addEventListener('click', onClick);
-    root.querySelector('#tttNew').addEventListener('click', newRound);
+    root.querySelector('#tttNew').addEventListener('click', () => {
+      sfx.click();
+      newRound();
+    });
     root.querySelectorAll('.mode-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         if (mode === btn.dataset.mode) return;
+        sfx.click();
         mode = btn.dataset.mode;
         newRound();
       });
