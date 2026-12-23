@@ -1,5 +1,6 @@
 import { T, loc, LANGS, getLang, setLang, isRTL } from './i18n.js';
 import { getCarSettings, saveCarSettings, CAR_DEFAULTS } from './settings.js';
+import { sfx } from './sfx.js';
 import { snake } from './games/snake.js';
 import { pool } from './games/pool.js';
 import { chess } from './games/chess.js';
@@ -40,6 +41,15 @@ let currentGameId = null;
 
 const backIcon = () => (isRTL() ? '→' : '←');
 const backLabel = () => `${backIcon()} ${T('app.back')}`;
+const soundLabel = () => `${sfx.muted ? '🔇' : '🔊'} ${T('nav.sound')}`;
+
+function bindSoundBtn() {
+  const btn = document.getElementById('sfxBtn');
+  if (btn) btn.addEventListener('click', () => {
+    sfx.toggle();
+    btn.textContent = soundLabel();
+  });
+}
 
 function runCleanup() {
   if (cleanup) {
@@ -69,6 +79,7 @@ function showLauncher() {
       <div class="top-actions">
         <button class="pill" id="langBtn">🌐 ${T('nav.language')}</button>
         <button class="pill" id="setBtn">⚙️ ${T('nav.settings')}</button>
+        <button class="pill" id="sfxBtn">${soundLabel()}</button>
       </div>
       <div class="hero-badge">🎮 ${T('app.badge', { n: GAMES.length })}</div>
       <h1>${T('app.title')}</h1>
@@ -88,10 +99,14 @@ function showLauncher() {
   `;
   document.title = T('app.title');
   app.querySelectorAll('.game-card').forEach((btn) => {
-    btn.addEventListener('click', () => showGame(btn.dataset.id, { multiplayer: btn.dataset.mp === '1' }));
+    btn.addEventListener('click', () => {
+      sfx.click();
+      showGame(btn.dataset.id, { multiplayer: btn.dataset.mp === '1' });
+    });
   });
   document.getElementById('langBtn').addEventListener('click', () => showLanguage());
   document.getElementById('setBtn').addEventListener('click', () => showSettings('launcher'));
+  bindSoundBtn();
 }
 
 function showLanguage() {
@@ -233,10 +248,12 @@ function showGame(id, opts = {}) {
       <div class="game-top">
         <button class="back-btn" id="backBtn">${backLabel()}</button>
         <h2>${game.icon} ${loc(game.title)}</h2>
+        <button class="back-btn sound-btn" id="sfxBtn" aria-label="${T('nav.sound')}" title="${T('nav.sound')}">${sfx.muted ? '🔇' : '🔊'}</button>
       </div>
       <div class="game-root" id="gameRoot"></div>
     </div>`;
   document.getElementById('backBtn').addEventListener('click', showLauncher);
+  bindSoundBtn();
   const root = document.getElementById('gameRoot');
   cleanup = game.mount(root, { multiplayer: !!opts.multiplayer }) || null;
 }
