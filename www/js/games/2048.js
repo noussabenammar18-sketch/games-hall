@@ -1,5 +1,6 @@
 // 2048 - حرّك المربعات وادمج المتشابه منها للوصول إلى 2048
 import { T } from '../i18n.js';
+import { sfx } from '../sfx.js';
 
 const N = 4;
 const BEST_KEY = 'hub_2048_best';
@@ -136,6 +137,8 @@ export const game2048 = {
         }
       }
       if (board.join(',') === before) return;
+      if (gain > 0) sfx.merge();
+      else sfx.move();
       score += gain;
       if (score > best) {
         best = score;
@@ -152,9 +155,11 @@ export const game2048 = {
       if (!won && board.some((v) => v >= 2048)) {
         won = true;
         statusEl.textContent = T('t2048.win');
+        sfx.win();
       }
       if (!canMove()) {
         over = true;
+        sfx.lose();
         overTitle.textContent = T('t2048.over');
         overMsg.textContent = T('t2048.overMsg', { score });
         overlay.classList.remove('hidden');
@@ -224,8 +229,14 @@ export const game2048 = {
     }
 
     document.addEventListener('keydown', onKey);
-    root.querySelector('#tNew').addEventListener('click', newGame);
-    root.querySelector('#tAgain').addEventListener('click', newGame);
+    root.querySelector('#tNew').addEventListener('click', () => {
+      sfx.click();
+      newGame();
+    });
+    root.querySelector('#tAgain').addEventListener('click', () => {
+      sfx.click();
+      newGame();
+    });
 
     newGame();
 

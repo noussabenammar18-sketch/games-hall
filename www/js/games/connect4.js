@@ -1,5 +1,6 @@
 // أربعة على التوالي - لاعب ضد الكمبيوتر أو لاعبَين على نفس الجهاز
 import { T } from '../i18n.js';
+import { sfx } from '../sfx.js';
 
 const COLS = 7;
 const ROWS = 6;
@@ -114,6 +115,11 @@ export const connect4 = {
     function finish(winner) {
       over = true;
       lock = false;
+      if (winner === 0) sfx.draw();
+      else if (mode === 'cpu') {
+        if (winner === 1) sfx.win();
+        else sfx.lose();
+      } else sfx.win();
       statusEl.classList.add('win');
       if (mode === 'cpu') {
         statusEl.textContent = winner === 1 ? T('c4.youWin') : winner === 2 ? T('c4.youLose') : T('c4.draw');
@@ -131,6 +137,7 @@ export const connect4 = {
       const r = dropRow(grid, c);
       if (r < 0) return;
       grid[r][c] = turn;
+      sfx.place();
       const wc = winsAt(grid, r, c, turn);
       if (wc) {
         winCells = wc;
@@ -155,6 +162,7 @@ export const connect4 = {
           const rr = dropRow(grid, cc);
           if (rr >= 0) {
             grid[rr][cc] = 2;
+            sfx.place();
             lock = false;
             const w = winsAt(grid, rr, cc, 2);
             if (w) {
@@ -186,6 +194,7 @@ export const connect4 = {
     root.querySelectorAll('.mode-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         if (mode === btn.dataset.mode) return;
+        sfx.click();
         mode = btn.dataset.mode;
         newGame();
       });
@@ -204,7 +213,10 @@ export const connect4 = {
       paint();
     }
 
-    root.querySelector('#c4New').addEventListener('click', newGame);
+    root.querySelector('#c4New').addEventListener('click', () => {
+      sfx.click();
+      newGame();
+    });
     newGame();
 
     return () => {

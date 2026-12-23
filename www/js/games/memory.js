@@ -1,5 +1,6 @@
 // لعبة الذاكرة - اقلب البطاقات واعثر على الأزواج
 import { T } from '../i18n.js';
+import { sfx } from '../sfx.js';
 
 const EMOJIS = ['🍎', '🚀', '🐱', '⚽', '🌟', '🎸', '🍩', '🦋'];
 
@@ -71,7 +72,10 @@ export const memory = {
           <div class="spacer"></div>
           <button class="btn small" id="memNew">${T('c.newGame')}</button>`;
       }
-      hud.querySelector('#memNew').addEventListener('click', newGame);
+      hud.querySelector('#memNew').addEventListener('click', () => {
+        sfx.click();
+        newGame();
+      });
     }
 
     function turnText() {
@@ -126,6 +130,8 @@ export const memory = {
     function endGame() {
       over = true;
       clearInterval(timer);
+      if (mode === '2p' && p1Score === p2Score) sfx.draw();
+      else sfx.win();
       if (mode === 'solo') {
         statusEl.textContent = T('mem.win', { moves, sec: seconds });
       } else {
@@ -143,6 +149,7 @@ export const memory = {
 
       startTimer();
       btn.classList.add('flipped');
+      sfx.flip();
       flipped.push(i);
 
       // أول بطاقة فقط
@@ -160,6 +167,7 @@ export const memory = {
         matched.add(a);
         matched.add(b);
         pairs++;
+        sfx.match();
         grid.querySelector(`[data-i="${a}"]`).classList.add('matched');
         grid.querySelector(`[data-i="${b}"]`).classList.add('matched');
         flipped = [];
@@ -178,6 +186,7 @@ export const memory = {
           else statusEl.textContent = turn === 1 ? T('mem.p1Good') : T('mem.p2Good');
         }
       } else {
+        sfx.wrong();
         statusEl.textContent = T('mem.bad');
         flipTimer = setTimeout(() => {
           grid.querySelector(`[data-i="${a}"]`)?.classList.remove('flipped');
@@ -197,11 +206,11 @@ export const memory = {
     root.querySelectorAll('.mode-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         if (mode === btn.dataset.mode) return;
+        sfx.click();
         mode = btn.dataset.mode;
         newGame();
       });
     });
-
     newGame();
 
     return () => {
