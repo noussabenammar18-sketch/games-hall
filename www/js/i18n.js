@@ -17,6 +17,7 @@ const DICT = {
   'nav.language': ['اللغة', 'Language', 'Langue'],
   'nav.settings': ['الإعدادات', 'Settings', 'Paramètres'],
   'nav.friends': ['لعب جماعي', 'Play with friends', 'Jouer avec des amis'],
+  'nav.sound': ['الصوت', 'Sound', 'Son'],
 
   'lang.title': ['اللغة', 'Language', 'Langue'],
   'lang.subtitle': ['اختر لغة التطبيق', 'Choose the app language', 'Choisis la langue de l’application'],
@@ -315,9 +316,7 @@ export function applyLang() {
 export function setLang(id) {
   if (!LANGS.some((l) => l.id === id)) return;
   lang = id;
-  try {
-    localStorage.setItem(KEY, id);
-  } catch (e) { /* ignore */ }
+    try { localStorage.setItem(KEY, id); } catch (e) { /* ignore */ }
   applyLang();
 }
 
