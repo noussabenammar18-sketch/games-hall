@@ -1,5 +1,6 @@
 // Ball Pool - بلياردو الكور: صوّب واضرب الكور في الثقوب (تدريب أو لاعبان)
 import { T } from '../i18n.js';
+import { sfx } from '../sfx.js';
 
 const W = 420;
 const H = 660;
@@ -100,7 +101,10 @@ export const ballpool = {
         );
       }
       hud.innerHTML = `${chips.join('')}<div class="spacer"></div><button class="btn small" id="bpNew">${T('c.newGame')}</button>`;
-      hud.querySelector('#bpNew').addEventListener('click', newGame);
+      hud.querySelector('#bpNew').addEventListener('click', () => {
+        sfx.click();
+        newGame();
+      });
     }
 
     function rack() {
@@ -169,6 +173,7 @@ export const ballpool = {
     function pocketBall(b, isCue) {
       if (isCue) {
         // خطأ: الكرة البيضاء في الثقب
+        sfx.wrong();
         cue.x = CUE_START.x;
         cue.y = CUE_START.y;
         cue.vx = 0;
@@ -180,6 +185,7 @@ export const ballpool = {
       }
       balls = balls.filter((o) => o !== b);
       shotPocketed++;
+      sfx.pocket();
       pulse = { x: b.x, y: b.y, t: 1 };
     }
 
@@ -220,19 +226,31 @@ export const ballpool = {
           // الحواف
           if (b.x - b.r < L) {
             b.x = L + b.r;
-            if (b.vx < 0) b.vx = -b.vx * 0.86;
+            if (b.vx < 0) {
+              b.vx = -b.vx * 0.86;
+              if (-b.vx > 1.2) sfx.bounce();
+            }
           }
           if (b.x + b.r > R) {
             b.x = R - b.r;
-            if (b.vx > 0) b.vx = -b.vx * 0.86;
+            if (b.vx > 0) {
+              b.vx = -b.vx * 0.86;
+              if (-b.vx > 1.2) sfx.bounce();
+            }
           }
           if (b.y - b.r < TOP) {
             b.y = TOP + b.r;
-            if (b.vy < 0) b.vy = -b.vy * 0.86;
+            if (b.vy < 0) {
+              b.vy = -b.vy * 0.86;
+              if (-b.vy > 1.2) sfx.bounce();
+            }
           }
           if (b.y + b.r > BOT) {
             b.y = BOT - b.r;
-            if (b.vy > 0) b.vy = -b.vy * 0.86;
+            if (b.vy > 0) {
+              b.vy = -b.vy * 0.86;
+              if (-b.vy > 1.2) sfx.bounce();
+            }
           }
         }
 
@@ -261,6 +279,7 @@ export const ballpool = {
             const rvy = b.vy - a.vy;
             const vn = rvx * nx + rvy * ny;
             if (vn > 0) continue;
+            if (-vn > 0.6) sfx.clack();
             const jimp = (-(1 + 0.95) * vn) / 2;
             a.vx -= jimp * nx;
             a.vy -= jimp * ny;
@@ -287,6 +306,8 @@ export const ballpool = {
 
     function endGame() {
       over = true;
+      if (mode === '2p' && scores.p1 === scores.p2) sfx.draw();
+      else sfx.win();
       let title;
       if (mode === 'solo') {
         title = T('bp.soloDone', { n: shots });
@@ -329,6 +350,7 @@ export const ballpool = {
       if (!aim || !cue) return;
       if (aim.power < 0.08) return;
       const speed = 4 + aim.power * 20;
+      sfx.shot();
       cue.vx = aim.px * speed;
       cue.vy = aim.py * speed;
       shots++;
@@ -385,11 +407,15 @@ export const ballpool = {
     root.querySelectorAll('.mode-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         if (mode === btn.dataset.mode) return;
+        sfx.click();
         mode = btn.dataset.mode;
         newGame();
       });
     });
-    root.querySelector('#bpAgain').addEventListener('click', newGame);
+    root.querySelector('#bpAgain').addEventListener('click', () => {
+      sfx.click();
+      newGame();
+    });
 
     // ===== الرسم =====
     function drawBall(b) {
