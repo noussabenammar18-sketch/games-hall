@@ -1,5 +1,6 @@
 // Glow Hockey - هوكي هوائي متوهج (لاعب ضد الكمبيوتر أو لاعبان على نفس الشاشة)
 import { T } from '../i18n.js';
+import { sfx } from '../sfx.js';
 
 const W = 480;
 const H = 760;
@@ -117,6 +118,8 @@ export const glowhockey = {
 
     function endGame() {
       st.over = true;
+      if (mode === 'cpu' && st.s2 > st.s1) sfx.lose();
+      else sfx.win();
       let title;
       if (mode === 'cpu') title = st.s1 > st.s2 ? T('gh.winYou') : T('gh.winCpu');
       else title = st.s1 > st.s2 ? T('gh.winP1Short') : T('gh.winP2');
@@ -164,6 +167,7 @@ export const glowhockey = {
       if (vn < 0) {
         puck.vx -= 1.9 * vn * nx;
         puck.vy -= 1.9 * vn * ny;
+        sfx.hit();
       }
       puck.vx += pad.vx * 0.22;
       puck.vy += pad.vy * 0.22;
@@ -182,6 +186,7 @@ export const glowhockey = {
     }
 
     function goal(byP1) {
+      sfx.goal();
       if (byP1) {
         st.s1++;
         s1El.textContent = st.s1;
@@ -240,11 +245,17 @@ export const glowhockey = {
       // الحواف الجانبية
       if (puck.x - PUCK_R < 6) {
         puck.x = 6 + PUCK_R;
-        if (puck.vx < 0) puck.vx = -puck.vx * 0.96;
+        if (puck.vx < 0) {
+          puck.vx = -puck.vx * 0.96;
+          sfx.bounce();
+        }
       }
       if (puck.x + PUCK_R > W - 6) {
         puck.x = W - 6 - PUCK_R;
-        if (puck.vx > 0) puck.vx = -puck.vx * 0.96;
+        if (puck.vx > 0) {
+          puck.vx = -puck.vx * 0.96;
+          sfx.bounce();
+        }
       }
 
       // الحواف العلوية والسفلية مع فتحة الهدف
@@ -258,6 +269,7 @@ export const glowhockey = {
         } else if (puck.vy < 0) {
           puck.y = 6 + PUCK_R;
           puck.vy = -puck.vy * 0.96;
+          sfx.bounce();
         }
       }
       if (puck.y + PUCK_R > H - 6) {
@@ -269,6 +281,7 @@ export const glowhockey = {
         } else if (puck.vy > 0) {
           puck.y = H - 6 - PUCK_R;
           puck.vy = -puck.vy * 0.96;
+          sfx.bounce();
         }
       }
 
@@ -481,12 +494,19 @@ export const glowhockey = {
     root.querySelectorAll('.mode-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         if (mode === btn.dataset.mode) return;
+        sfx.click();
         mode = btn.dataset.mode;
         reset();
       });
     });
-    root.querySelector('#ghNew').addEventListener('click', reset);
-    root.querySelector('#ghAgain').addEventListener('click', reset);
+    root.querySelector('#ghNew').addEventListener('click', () => {
+      sfx.click();
+      reset();
+    });
+    root.querySelector('#ghAgain').addEventListener('click', () => {
+      sfx.click();
+      reset();
+    });
 
     function loop(ts) {
       if (destroyed) return;
