@@ -10,8 +10,29 @@ import { drive } from './games/drive.js';
 import { glowhockey } from './games/glowhockey.js';
 import { ballpool } from './games/ballpool.js';
 import { ludo } from './games/ludo.js';
+import { game2048 } from './games/2048.js';
+import { connect4 } from './games/connect4.js';
+import { minesweeper } from './games/minesweeper.js';
+import { pong } from './games/pong.js';
+import { breakout } from './games/breakout.js';
 
-const GAMES = [drive, glowhockey, ballpool, pool, ludo, snake, chess, dominoes, tictactoe, memory];
+const GAMES = [
+  drive,
+  glowhockey,
+  ballpool,
+  pool,
+  ludo,
+  snake,
+  chess,
+  dominoes,
+  tictactoe,
+  memory,
+  game2048,
+  connect4,
+  minesweeper,
+  pong,
+  breakout,
+];
 const app = document.getElementById('app');
 let cleanup = null;
 let settingsReturn = null; // 'launcher' أو معرّف لعبة نعود إليها بعد الإعدادات
