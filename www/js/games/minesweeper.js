@@ -1,5 +1,6 @@
 // كاسحة الألغام - اكشف كل المربعات الآمنة دون أن تنفجر
 import { T } from '../i18n.js';
+import { sfx } from '../sfx.js';
 
 const DIFFS = {
   easy: { cols: 8, rows: 8, mines: 8 },
@@ -149,6 +150,7 @@ export const minesweeper = {
 
     function lose() {
       over = true;
+      sfx.boom();
       clearInterval(timer);
       timer = null;
       for (const c of cells) if (c.mine) c.rev = true;
@@ -158,6 +160,7 @@ export const minesweeper = {
 
     function winGame() {
       over = true;
+      sfx.win();
       clearInterval(timer);
       timer = null;
       for (const c of cells) {
@@ -207,6 +210,7 @@ export const minesweeper = {
       }
       openCell(idx);
       if (over) return;
+      sfx.open();
       if (revealed === cells.length - mineCount) {
         winGame();
         return;
@@ -220,6 +224,7 @@ export const minesweeper = {
       if (c.rev) return;
       c.flag = !c.flag;
       flags += c.flag ? 1 : -1;
+      sfx.flag();
       paint();
     }
 
@@ -311,6 +316,7 @@ export const minesweeper = {
     gridEl.addEventListener('pointerleave', cancelPress);
 
     flagBtn.addEventListener('click', () => {
+      sfx.click();
       flagMode = !flagMode;
       flagBtn.classList.toggle('active', flagMode);
       flagBtn.textContent = flagMode ? '🚩 ' + T('ms.flag') + ' ✓' : '🚩 ' + T('ms.flag');
@@ -319,12 +325,16 @@ export const minesweeper = {
     root.querySelectorAll('#msDiff .mode-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         if (diff === btn.dataset.diff) return;
+        sfx.click();
         diff = btn.dataset.diff;
         restart();
       });
     });
 
-    root.querySelector('#msNew').addEventListener('click', restart);
+    root.querySelector('#msNew').addEventListener('click', () => {
+      sfx.click();
+      restart();
+    });
 
     restart();
 

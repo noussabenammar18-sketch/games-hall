@@ -1,5 +1,6 @@
 // بونغ - مضربان وكرة، ضد الكمبيوتر أو لاعبَين
 import { T } from '../i18n.js';
+import { sfx } from '../sfx.js';
 
 const W = 480;
 const H = 320;
@@ -113,12 +114,17 @@ export const pong = {
     function finish(winner) {
       over = true;
       running = false;
+      if (mode === 'cpu') {
+        if (winner === 1) sfx.win();
+        else sfx.lose();
+      } else sfx.win();
       if (mode === 'cpu') titleEl.textContent = winner === 1 ? T('pg.winYou') : T('pg.winCpu');
       else titleEl.textContent = winner === 1 ? T('pg.winP1') : T('pg.winP2');
       overlay.classList.remove('hidden');
     }
 
     function goal(scorer) {
+      sfx.goal();
       if (scorer === 1) score1++;
       else score2++;
       updateScores();
@@ -179,9 +185,11 @@ export const pong = {
         if (ball.y - BR < 0) {
           ball.y = BR;
           ball.vy = Math.abs(ball.vy);
+          sfx.bounce();
         } else if (ball.y + BR > H) {
           ball.y = H - BR;
           ball.vy = -Math.abs(ball.vy);
+          sfx.bounce();
         }
 
         if (ball.vx < 0 && ball.x - BR <= PM + PW && ball.x - BR >= PM - 8) {
@@ -193,6 +201,7 @@ export const pong = {
             const ang = rel * 0.95;
             ball.vx = ball.speed * Math.cos(ang);
             ball.vy = ball.speed * Math.sin(ang);
+            sfx.hit();
           }
         }
 
@@ -205,6 +214,7 @@ export const pong = {
             const ang = rel * 0.95;
             ball.vx = -ball.speed * Math.cos(ang);
             ball.vy = ball.speed * Math.sin(ang);
+            sfx.hit();
           }
         }
 
@@ -322,14 +332,21 @@ export const pong = {
     root.querySelectorAll('.mode-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         if (mode === btn.dataset.mode) return;
+        sfx.click();
         mode = btn.dataset.mode;
         pointers.clear();
         updateNames();
         newGame();
       });
     });
-    root.querySelector('#pongAgain').addEventListener('click', newGame);
-    root.querySelector('#pongNew').addEventListener('click', newGame);
+    root.querySelector('#pongAgain').addEventListener('click', () => {
+      sfx.click();
+      newGame();
+    });
+    root.querySelector('#pongNew').addEventListener('click', () => {
+      sfx.click();
+      newGame();
+    });
 
     document.addEventListener('keydown', onKeyDown);
     document.addEventListener('keyup', onKeyUp);
