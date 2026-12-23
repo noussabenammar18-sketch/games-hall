@@ -1,5 +1,6 @@
 // اللودو - ضد الكمبيوتر أو مع الأصدقاء: منفرد، لاعبان، 3 لاعبين، 4 لاعبين
 import { T } from '../i18n.js';
+import { sfx } from '../sfx.js';
 
 const COLORS = ['red', 'green', 'yellow', 'blue'];
 const HEX = { red: '#ef4444', green: '#22c55e', yellow: '#eab308', blue: '#3b82f6' };
@@ -230,6 +231,7 @@ export const ludo = {
       const spin = () => {
         if (destroyed) return;
         die = 1 + Math.floor(Math.random() * 6);
+        sfx.dice();
         render();
         ticks++;
         if (ticks < 6) {
@@ -306,10 +308,15 @@ export const ludo = {
         over = true;
         phase = 'done';
         clearTimers();
+        sfx.win();
         status = !pl.cpu && humans().length === 1 ? T('lu.winYou') : T('lu.win', { name: nameOf(pl) });
         render();
         return;
       }
+      if (captured) sfx.hit();
+      else if (finished) sfx.match();
+      else if (to === 0) sfx.pop();
+      else sfx.place();
 
       phase = 'roll';
       if (captured) status = T('lu.capture', { name: nameOf(pl) });
@@ -431,12 +438,14 @@ export const ludo = {
       if (modeBtn) {
         const m = modeBtn.dataset.mode;
         if (MODES[m] && m !== mode) {
+          sfx.click();
           mode = m;
           newGame();
         }
         return;
       }
       if (e.target.closest('#luNew')) {
+        sfx.click();
         newGame();
         return;
       }
