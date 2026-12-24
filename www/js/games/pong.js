@@ -1,6 +1,7 @@
 // بونغ - مضربان وكرة، ضد الكمبيوتر أو لاعبَين
 import { T } from '../i18n.js';
 import { sfx } from '../sfx.js';
+import { getDifficulty, setDifficulty, diffBar, syncDiffBar } from '../difficulty.js';
 
 const W = 480;
 const H = 320;
@@ -12,6 +13,14 @@ const WIN_SCORE = 7;
 const MAX_SPEED = 9.5;
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+// سرعة الكمبيوتر حسب مستوى الصعوبة
+const AI = {
+  easy: { speed: 1.9, extra: 0.8, idle: 1.4 },
+  medium: { speed: 3.3, extra: 1.3, idle: 2.2 },
+  hard: { speed: 4.7, extra: 1.8, idle: 3.0 },
+  impossible: { speed: 6.2, extra: 2.2, idle: 3.6 },
+};
 
 export const pong = {
   id: 'pong',
@@ -27,12 +36,14 @@ export const pong = {
   c2: '#0e7490',
   mount(root, opts = {}) {
     let mode = opts.multiplayer ? '2p' : 'cpu';
+    let diff = getDifficulty();
     root.innerHTML = `
       <div class="pong-wrap">
         <div class="mode-bar">
           <button class="mode-btn" data-mode="cpu">🤖 ${T('c.vsCpu')}</button>
           <button class="mode-btn" data-mode="2p">👥 ${T('c.twoPlayers')}</button>
         </div>
+        ${diffBar(diff)}
         <div class="hud">
           <div class="chip gh-chip p1"><span id="pongName1">${T('pg.you')}</span>: <b id="pongS1">0</b></div>
           <div class="chip gh-chip p2"><span id="pongName2">${T('pg.cpu')}</span>: <b id="pongS2">0</b></div>
@@ -80,7 +91,8 @@ export const pong = {
       name1El.textContent = mode === 'cpu' ? T('pg.you') : T('c.player1');
       name2El.textContent = mode === 'cpu' ? T('pg.cpu') : T('pg.p2');
       hintEl.textContent = mode === 'cpu' ? T('pg.hintCpu') : T('pg.hint2p');
-      root.querySelectorAll('.mode-btn').forEach((b) => b.classList.toggle('active', b.dataset.mode === mode));
+      root.querySelectorAll('.mode-btn[data-mode]').forEach((b) => b.classList.toggle('active', b.dataset.mode === mode));
+      root.querySelector('.diff-bar').hidden = mode !== 'cpu';
     }
 
     function updateScores() {
@@ -158,18 +170,19 @@ export const pong = {
         if (k('ArrowDown')) d2 += 1;
         if (d2) right.y = clamp(right.y + d2 * 5.4 * f, 0, H - PH);
       } else {
+        const cfg = AI[diff] || AI.medium;
         const center = right.y + PH / 2;
-        const aiSpeed = 3.3 + Math.min(1.3, (ball.speed - 5) * 0.45);
+        const aiSpeed = cfg.speed + Math.min(cfg.extra, (ball.speed - 5) * 0.45);
         if (ball.vx > 0) {
-          const diff = ball.y - center;
-          if (Math.abs(diff) > 5) {
-            right.y = clamp(right.y + Math.sign(diff) * Math.min(Math.abs(diff), aiSpeed * f), 0, H - PH);
+          const gap = ball.y - center;
+          if (Math.abs(gap) > 5) {
+            right.y = clamp(right.y + Math.sign(gap) * Math.min(Math.abs(gap), aiSpeed * f), 0, H - PH);
           }
         } else {
           const home = H / 2 - PH / 2;
-          const diff = home - right.y;
-          if (Math.abs(diff) > 3) {
-            right.y = clamp(right.y + Math.sign(diff) * Math.min(Math.abs(diff), 2.2 * f), 0, H - PH);
+          const gap = home - right.y;
+          if (Math.abs(gap) > 3) {
+            right.y = clamp(right.y + Math.sign(gap) * Math.min(Math.abs(gap), cfg.idle * f), 0, H - PH);
           }
         }
       }
@@ -329,7 +342,7 @@ export const pong = {
     canvas.addEventListener('pointerup', endPointer);
     canvas.addEventListener('pointercancel', endPointer);
 
-    root.querySelectorAll('.mode-btn').forEach((btn) => {
+    root.querySelectorAll('.mode-btn[data-mode]').forEach((btn) => {
       btn.addEventListener('click', () => {
         if (mode === btn.dataset.mode) return;
         sfx.click();
@@ -337,6 +350,15 @@ export const pong = {
         pointers.clear();
         updateNames();
         newGame();
+      });
+    });
+    root.querySelectorAll('.diff-bar .mode-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (diff === btn.dataset.diff) return;
+        sfx.click();
+        diff = btn.dataset.diff;
+        setDifficulty(diff);
+        syncDiffBar(root, diff);
       });
     });
     root.querySelector('#pongAgain').addEventListener('click', () => {
