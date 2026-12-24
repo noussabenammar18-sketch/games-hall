@@ -1,6 +1,7 @@
-// الدومينو - ضد الكمبيوتر أو لاعبان على نفس الجهاز (قواعد البلوك البسيطة)
+// الدومينو - ضد الكمبيوتر (بمستويات صعوبة)، لاعبان على نفس الجهاز، أو 2 ضد 2 (فرق)
 import { T } from '../i18n.js';
 import { sfx } from '../sfx.js';
+import { getDifficulty, setDifficulty, diffBar, syncDiffBar } from '../difficulty.js';
 
 const PIP_POS = {
   0: [],
@@ -41,22 +42,23 @@ export const dominoes = {
   title: { ar: 'الدومينو', en: 'Dominoes', fr: 'Dominos' },
   icon: '🁫',
   desc: {
-    ar: 'دومينو كلاسيكي ضد الكمبيوتر أو مع صديق',
-    en: 'Classic dominoes against the computer or a friend',
-    fr: 'Dominos classiques contre l’ordinateur ou un ami',
+    ar: 'دومينو كلاسيكي: ضد الكمبيوتر، لاعب ضد لاعب، أو 2 ضد 2',
+    en: 'Classic dominoes: against the computer, player vs player, or 2 vs 2',
+    fr: 'Dominos classiques : contre l’ordinateur, joueur contre joueur ou 2 contre 2',
   },
   c1: '#dc2626',
   c2: '#7f1d1d',
   mount(root, opts = {}) {
     let mode = opts.multiplayer ? '2p' : 'cpu';
+    let diff = getDifficulty();
     const wrap = document.createElement('div');
     wrap.className = 'dom-wrap';
     root.appendChild(wrap);
 
-    let hands = { p1: [], p2: [] };
+    let hands = { p1: [], p2: [], p3: [], p4: [] };
     let boneyard = [];
     let chain = [];
-    let turn = 'p1'; // 'p1' | 'p2' | 'none'
+    let turn = 'p1'; // 'p1' | 'p2' | 'p3' | 'p4' | 'none'
     let passes = 0;
     let pendingTile = null;
     let over = false;
@@ -65,14 +67,20 @@ export const dominoes = {
     let destroyed = false;
     let uid = 0;
 
-    const nameOf = (who) => (who === 'p1' ? T('dm.p1') : T('dm.p2'));
+    // ترتيب الأدوار حسب الوضع
+    const order = () => (mode === '2v2' ? ['p1', 'p2', 'p3', 'p4'] : ['p1', 'p2']);
+    // الفرق في وضع 2 ضد 2: الفريق الأول = اللاعب 1 + اللاعب 3، الفريق الثاني = اللاعب 2 + اللاعب 4
+    const TEAM = { p1: 'A', p3: 'A', p2: 'B', p4: 'B' };
+    const teamName = (team) => (team === 'A' ? T('dm.teamA') : T('dm.teamB'));
+    const nameOf = (who) => T('dm.' + who);
+    const isCpu = (who) => mode === 'cpu' && who === 'p2';
     const isCpuMatch = () => mode === 'cpu';
-    const canAct = () => !over && (turn === 'p1' || (mode === '2p' && turn === 'p2'));
+    const canAct = () => !over && !isCpu(turn) && turn !== 'none';
     const currentHand = () => hands[turn] || [];
 
     function turnLabel(who) {
       if (isCpuMatch()) return who === 'p1' ? T('dm.youTurn') : T('dm.cpuTurn');
-      return who === 'p1' ? T('dm.p1Turn') : T('dm.p2Turn');
+      return T(`dm.${who}Turn`);
     }
 
     function newGame() {
@@ -80,8 +88,19 @@ export const dominoes = {
       const deck = [];
       for (let a = 0; a <= 6; a++) for (let b = a; b <= 6; b++) deck.push({ id: ++uid, a, b });
       shuffle(deck);
-      hands = { p1: deck.splice(0, 7), p2: deck.splice(0, 7) };
-      boneyard = deck;
+      if (mode === '2v2') {
+        // 4 لاعبين: 7 حجار لكل لاعب، ولا كومة
+        hands = {
+          p1: deck.splice(0, 7),
+          p2: deck.splice(0, 7),
+          p3: deck.splice(0, 7),
+          p4: deck.splice(0, 7),
+        };
+        boneyard = [];
+      } else {
+        hands = { p1: deck.splice(0, 7), p2: deck.splice(0, 7), p3: [], p4: [] };
+        boneyard = deck;
+      }
       chain = [];
       turn = 'p1';
       passes = 0;
@@ -109,11 +128,11 @@ export const dominoes = {
 
     function orientFor(tile, side) {
       const e = ends();
-      if (!e) return { a: tile.a, b: tile.b };
+      if (!e) return { id: tile.id, a: tile.a, b: tile.b };
       if (side === 'left') {
-        return tile.a === e.left ? { a: tile.b, b: tile.a } : { a: tile.a, b: tile.b };
+        return tile.a === e.left ? { id: tile.id, a: tile.b, b: tile.a } : { id: tile.id, a: tile.a, b: tile.b };
       }
-      return tile.b === e.right ? { a: tile.b, b: tile.a } : { a: tile.a, b: tile.b };
+      return tile.b === e.right ? { id: tile.id, a: tile.b, b: tile.a } : { id: tile.id, a: tile.a, b: tile.b };
     }
 
     function placeOnChain(tile, side) {
@@ -125,23 +144,40 @@ export const dominoes = {
     }
 
     const sum = (hand) => hand.reduce((s, t) => s + t.a + t.b, 0);
+    const teamPips = (team) =>
+      order()
+        .filter((who) => TEAM[who] === team)
+        .reduce((s, who) => s + sum(hands[who]), 0);
 
     function finishBlock() {
       over = true;
       turn = 'none';
       pendingTile = null;
-      const p1 = sum(hands.p1);
-      const p2 = sum(hands.p2);
-      if (p1 === p2) sfx.draw();
-      else if (isCpuMatch()) {
-        if (p1 < p2) sfx.win();
-        else sfx.lose();
-      } else sfx.win();
       if (isCpuMatch()) {
+        const p1 = sum(hands.p1);
+        const p2 = sum(hands.p2);
+        if (p1 === p2) sfx.draw();
+        else if (p1 < p2) sfx.win();
+        else sfx.lose();
         if (p1 < p2) status = T('dm.closedWin', { mine: p1, theirs: p2 });
         else if (p2 < p1) status = T('dm.closedLose', { mine: p1, theirs: p2 });
         else status = T('dm.closedDraw', { mine: p1 });
+      } else if (mode === '2v2') {
+        const a = teamPips('A');
+        const b = teamPips('B');
+        if (a === b) {
+          sfx.draw();
+          status = T('dm.closedDrawTeams', { mine: a });
+        } else {
+          sfx.win();
+          const win = a < b ? 'A' : 'B';
+          status = T('dm.closedTeam', { team: teamName(win), mine: Math.min(a, b), theirs: Math.max(a, b) });
+        }
       } else {
+        const p1 = sum(hands.p1);
+        const p2 = sum(hands.p2);
+        if (p1 === p2) sfx.draw();
+        else sfx.win();
         if (p1 < p2) status = T('dm.closedWin2', { winner: T('dm.p1'), mine: p1, theirs: p2 });
         else if (p2 < p1) status = T('dm.closedWin2', { winner: T('dm.p2'), mine: p2, theirs: p1 });
         else status = T('dm.closedDraw2', { mine: p1 });
@@ -149,13 +185,14 @@ export const dominoes = {
       render();
     }
 
-    function nextTurn(from) {
-      const other = from === 'p1' ? 'p2' : 'p1';
+    function nextTurn(from, customStatus) {
+      const ids = order();
+      const other = ids[(ids.indexOf(from) + 1) % ids.length];
       turn = other;
       pendingTile = null;
-      status = turnLabel(other);
+      status = customStatus || turnLabel(other);
       render();
-      if (other === 'p2' && isCpuMatch()) aiTimer = setTimeout(aiTurn, 750);
+      if (isCpu(other)) aiTimer = setTimeout(aiTurn, 750);
     }
 
     function afterPlay(who) {
@@ -164,14 +201,81 @@ export const dominoes = {
       if (hands[who].length === 0) {
         over = true;
         turn = 'none';
-        if (isCpuMatch() && who !== 'p1') sfx.lose();
-        else sfx.win();
-        if (isCpuMatch()) status = who === 'p1' ? T('dm.win') : T('dm.lose');
-        else status = T('dm.pWon', { name: nameOf(who) });
+        if (isCpuMatch()) {
+          if (who !== 'p1') sfx.lose();
+          else sfx.win();
+          status = who === 'p1' ? T('dm.win') : T('dm.lose');
+        } else if (mode === '2v2') {
+          sfx.win();
+          status = T('dm.teamWon', { team: teamName(TEAM[who]), name: nameOf(who) });
+        } else {
+          sfx.win();
+          status = T('dm.pWon', { name: nameOf(who) });
+        }
         render();
         return;
       }
       nextTurn(who);
+    }
+
+    // الحجارة التي لا يراها الكمبيوتر (يد الخصم + الكومة)
+    function unseenTiles() {
+      const out = [];
+      for (let a = 0; a <= 6; a++) {
+        for (let b = a; b <= 6; b++) {
+          const inHand = hands.p2.some((t) => (t.a === a && t.b === b) || (t.a === b && t.b === a));
+          const inChain = chain.some((t) => (t.a === a && t.b === b) || (t.a === b && t.b === a));
+          if (!inHand && !inChain) out.push({ a, b });
+        }
+      }
+      return out;
+    }
+
+    // اختيار حركة الكمبيوتر حسب مستوى الصعوبة
+    function aiChoose(playable) {
+      if (diff === 'easy') {
+        const tile = playable[Math.floor(Math.random() * playable.length)];
+        const f = fitsSides(tile);
+        const sides = [];
+        if (f.left) sides.push('left');
+        if (f.right) sides.push('right');
+        return { tile, side: sides[Math.floor(Math.random() * sides.length)] };
+      }
+      const weights = {
+        medium: { heavy: 1, block: 0, own: 0, out: 6 },
+        hard: { heavy: 1, block: 2.4, own: 1.1, out: 18 },
+        impossible: { heavy: 1, block: 4.2, own: 1.6, out: 30 },
+      };
+      const w = weights[diff] || weights.medium;
+      const seen = w.block > 0 ? unseenTiles() : [];
+      const e = ends();
+      let best = null;
+      let bestScore = -Infinity;
+      for (const tile of playable) {
+        const f = fitsSides(tile);
+        const sides = [];
+        if (!e) sides.push('right');
+        else {
+          if (f.left) sides.push('left');
+          if (f.right) sides.push('right');
+        }
+        for (const side of sides) {
+          const o = orientFor(tile, side);
+          const newEnd = side === 'left' && chain.length > 0 ? o.a : o.b;
+          const myRest = hands.p2.filter((t) => t.id !== tile.id);
+          let own = 0;
+          for (const t of myRest) own += (t.a === newEnd ? 1 : 0) + (t.b === newEnd ? 1 : 0);
+          let un = 0;
+          for (const t of seen) un += (t.a === newEnd ? 1 : 0) + (t.b === newEnd ? 1 : 0);
+          let sc = (tile.a + tile.b) * w.heavy - un * w.block + own * w.own;
+          if (myRest.length === 0) sc += w.out;
+          if (sc > bestScore) {
+            bestScore = sc;
+            best = { tile, side };
+          }
+        }
+      }
+      return best;
     }
 
     function aiTurn() {
@@ -183,18 +287,15 @@ export const dominoes = {
         playable = hands.p2.filter(isPlayable);
       }
       if (playable.length > 0) {
-        // اختر الحجر الأثقل
-        playable.sort((x, y) => (y.a + y.b) - (x.a + x.b) || (y.a === y.b ? 1 : 0) - (x.a === x.b ? 1 : 0));
-        const tile = playable[0];
-        hands.p2 = hands.p2.filter((t) => t.id !== tile.id);
-        const f = fitsSides(tile);
-        placeOnChain(tile, f.right ? 'right' : 'left');
+        const pick = aiChoose(playable);
+        hands.p2 = hands.p2.filter((t) => t.id !== pick.tile.id);
+        placeOnChain(pick.tile, pick.side);
         afterPlay('p2');
         return;
       }
       // لا يوجد حجر قابل للعب
       passes++;
-      if (passes >= 2) {
+      if (passes >= order().length) {
         finishBlock();
         return;
       }
@@ -241,20 +342,13 @@ export const dominoes = {
       if (currentHand().some(isPlayable)) return;
       sfx.click();
       passes++;
-      if (passes >= 2) {
+      if (passes >= order().length) {
         finishBlock();
         return;
       }
       const who = turn;
-      if (isCpuMatch()) {
-        status = T('dm.passed');
-        turn = 'p2';
-        render();
-        aiTimer = setTimeout(aiTurn, 700);
-      } else {
-        status = T('dm.passNotice', { name: nameOf(who) });
-        nextTurn(who);
-      }
+      const msg = isCpuMatch() ? T('dm.passed') : T('dm.passNotice', { name: nameOf(who) });
+      nextTurn(who, msg);
     }
 
     function handHTML(who) {
@@ -268,6 +362,25 @@ export const dominoes = {
       }
       if (!hand.length) html = `<span class="empty-msg" style="color:#94a3b8;font-size:14px">${T('dm.emptyHand')}</span>`;
       return html;
+    }
+
+    function handBlock(who) {
+      const active = canAct() && turn === who && !over;
+      if (isCpu(who)) {
+        const tiles = hands[who].map(backHTML).join('') || `<span style="color:#64748b;font-size:13px">—</span>`;
+        return `
+          <div class="dom-label ${active ? 'active-hand' : ''}">${T('dm.oppTiles')}</div>
+          <div class="dom-hand" style="min-height:0">${tiles}</div>`;
+      }
+      const label =
+        isCpuMatch() && who === 'p1'
+          ? T('dm.yourTiles', { n: hands[who].length })
+          : mode === '2v2'
+            ? `${T('dm.teamPlayer', { team: teamName(TEAM[who]), name: nameOf(who) })} (${hands[who].length})`
+            : T('dm.handOf', { name: nameOf(who), n: hands[who].length });
+      return `
+        <div class="dom-label ${active ? 'active-hand' : ''}">${label}</div>
+        <div class="dom-hand">${handHTML(who)}</div>`;
     }
 
     function render() {
@@ -303,37 +416,31 @@ export const dominoes = {
         }
       }
 
-      const p1Active = canAct() && turn === 'p1' && !over;
-      const p2Active = canAct() && turn === 'p2' && !over;
+      const topArea = mode === '2v2' ? `${handBlock('p2')}${handBlock('p4')}` : handBlock('p2');
+      const bottomArea = mode === '2v2' ? `${handBlock('p3')}${handBlock('p1')}` : handBlock('p1');
 
-      const opponentArea = isCpuMatch()
-        ? `
-          <div class="dom-label">${T('dm.oppTiles')}</div>
-          <div class="dom-hand" style="min-height:0">${hands.p2.map(backHTML).join('') || `<span style="color:#64748b;font-size:13px">—</span>`}</div>`
-        : `
-          <div class="dom-label ${p2Active ? 'active-hand' : ''}">${T('dm.p2Tiles', { n: hands.p2.length })}</div>
-          <div class="dom-hand" style="min-height:0">${handHTML('p2')}</div>`;
-
-      const myArea = isCpuMatch()
-        ? `
-          <div class="dom-label ${p1Active ? 'active-hand' : ''}">${T('dm.yourTiles', { n: hands.p1.length })}</div>
-          <div class="dom-hand">${handHTML('p1')}</div>`
-        : `
-          <div class="dom-label ${p1Active ? 'active-hand' : ''}">${T('dm.p1Tiles', { n: hands.p1.length })}</div>
-          <div class="dom-hand">${handHTML('p1')}</div>`;
+      const teamsChips =
+        mode === '2v2'
+          ? `<div class="chip">${T('dm.teamA')}: <b>${teamPips('A')}</b></div>
+             <div class="chip">${T('dm.teamB')}: <b>${teamPips('B')}</b></div>`
+          : isCpuMatch()
+            ? `<div class="chip">${T('dm.opp')}: <b>${hands.p2.length}</b></div>`
+            : '';
 
       wrap.innerHTML = `
         <div class="mode-bar">
           <button class="mode-btn ${mode === 'cpu' ? 'active' : ''}" data-mode="cpu">🤖 ${T('c.vsCpu')}</button>
           <button class="mode-btn ${mode === '2p' ? 'active' : ''}" data-mode="2p">👥 ${T('c.twoPlayers')}</button>
+          <button class="mode-btn ${mode === '2v2' ? 'active' : ''}" data-mode="2v2">🤝 ${T('dm.twoVsTwo')}</button>
         </div>
+        ${diffBar(diff)}
         <div class="hud">
-          <div class="chip">${T('dm.opp')}: <b>${hands.p2.length}</b></div>
+          ${teamsChips}
           <div class="chip">${T('dm.stock')}: <b>${boneyard.length}</b></div>
           <div class="spacer"></div>
           <button class="btn small" id="domNew">${T('c.newGame')}</button>
         </div>
-        ${opponentArea}
+        ${topArea}
         <div class="dom-board-area">
           <div class="dom-chain">${chainHTML}</div>
         </div>
@@ -341,12 +448,25 @@ export const dominoes = {
         ${sidePick}
         ${actions}
         <div class="dom-hand-area">
-          ${myArea}
+          ${bottomArea}
         </div>`;
+      const bar = wrap.querySelector('.diff-bar');
+      if (bar) bar.hidden = !isCpuMatch();
     }
 
     function onClick(e) {
-      const modeBtn = e.target.closest('.mode-btn');
+      const diffBtn = e.target.closest('.diff-bar .mode-btn');
+      if (diffBtn) {
+        const d = diffBtn.dataset.diff;
+        if (d && d !== diff) {
+          sfx.click();
+          diff = d;
+          setDifficulty(d);
+          syncDiffBar(wrap, diff);
+        }
+        return;
+      }
+      const modeBtn = e.target.closest('.mode-btn[data-mode]');
       if (modeBtn) {
         if (mode !== modeBtn.dataset.mode) {
           sfx.click();
