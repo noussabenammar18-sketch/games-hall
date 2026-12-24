@@ -1,5 +1,5 @@
 // عامل الخدمة: يخزن ملفات التطبيق ليعمل دون إنترنت
-const CACHE = 'games-hall-v7';
+const CACHE = 'games-hall-v8';
 const ASSETS = [
   './',
   './index.html',
@@ -13,6 +13,7 @@ const ASSETS = [
   './js/i18n.js',
   './js/settings.js',
   './js/sfx.js',
+  './js/difficulty.js',
   './js/version.js',
   './js/games/snake.js',
   './js/games/pool.js',
