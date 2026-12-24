@@ -288,6 +288,25 @@ const DICT = {
   'br.overMsg': ['نقاطك: {score} • المستوى: {level}', 'Score: {score} • Level: {level}', 'Score : {score} • Niveau : {level}'],
   'br.tapStart': ['اضغط أو اضغط مسافة لإطلاق الكرة', 'Tap or press Space to launch the ball', 'Touche ou appuie sur Espace pour lancer la balle'],
   'br.hint': ['حرّك المضرب باللمس أو بالفأرة أو بالأسهم • اكسر كل الطوب لترتقي للمستوى التالي دون أن تسقط الكرة', 'Move the paddle by touch, mouse or arrow keys • Break all bricks to reach the next level without dropping the ball', 'Déplace la raquette au doigt, à la souris ou avec les flèches • Casse toutes les briques pour passer au niveau suivant sans perdre la balle'],
+
+  'diff.easy': ['سهل', 'Easy', 'Facile'],
+  'diff.medium': ['متوسط', 'Medium', 'Moyen'],
+  'diff.hard': ['صعب', 'Hard', 'Difficile'],
+  'diff.impossible': ['مستحيل', 'Impossible', 'Impossible'],
+
+  'dm.p3': ['اللاعب 3', 'Player 3', 'Joueur 3'],
+  'dm.p4': ['اللاعب 4', 'Player 4', 'Joueur 4'],
+  'dm.p3Turn': ['دور اللاعب 3! اختر حجراً من يدك.', 'Player 3’s turn! Pick a tile from your hand.', 'Au tour du joueur 3 ! Choisis un domino.'],
+  'dm.p4Turn': ['دور اللاعب 4! اختر حجراً من يدك.', 'Player 4’s turn! Pick a tile from your hand.', 'Au tour du joueur 4 ! Choisis un domino.'],
+  'dm.twoVsTwo': ['2 ضد 2', '2 vs 2', '2 contre 2'],
+  'dm.handOf': ['حجار {name} ({n})', '{name}’s tiles ({n})', 'Dominos de {name} ({n})'],
+  'dm.teamA': ['الفريق الأول', 'Team 1', 'Équipe 1'],
+  'dm.teamB': ['الفريق الثاني', 'Team 2', 'Équipe 2'],
+  'dm.teamWon': ['🏆 فاز {team}! ({name} تخلّص من كل حجارته.)', '🏆 {team} wins! ({name} played all tiles.)', '🏆 {team} gagne ! ({name} a posé tous ses dominos.)'],
+  'dm.closedTeam': ['🚫 اللعبة مغلقة! فاز {team} بمجموع أقل ({mine} مقابل {theirs}) 🏆', '🚫 Game closed! {team} wins with fewer pips ({mine} vs {theirs}) 🏆', '🚫 Partie bloquée ! {team} gagne avec moins de points ({mine} contre {theirs}) 🏆'],
+  'dm.closedDrawTeams': ['🚫 اللعبة مغلقة! تعادل ({mine} لكل فريق).', '🚫 Game closed! Draw ({mine} each team).', '🚫 Partie bloquée ! Égalité ({mine} par équipe).'],
+  'dm.teams': ['{a}: {x} • {b}: {y}', '{a}: {x} • {b}: {y}', '{a}: {x} • {b}: {y}'],
+  'dm.teamPlayer': ['{team} · {name}', '{team} · {name}', '{team} · {name}'],
 };
 
 const ORDER = ['ar', 'en', 'fr'];
