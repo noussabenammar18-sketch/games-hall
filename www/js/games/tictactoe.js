@@ -1,6 +1,7 @@
 // لعبة إكس أو - اللاعب X ضد الكمبيوتر O، أو لاعبان على نفس الجهاز
 import { T } from '../i18n.js';
 import { sfx } from '../sfx.js';
+import { getDifficulty, setDifficulty, diffBar, syncDiffBar } from '../difficulty.js';
 
 const LINES = [
   [0, 1, 2], [3, 4, 5], [6, 7, 8],
@@ -60,6 +61,17 @@ function bestMove(b) {
   return move;
 }
 
+// اختيار حركة الكمبيوتر حسب مستوى الصعوبة
+function pickMove(b, diff) {
+  const empty = [];
+  for (let i = 0; i < 9; i++) if (!b[i]) empty.push(i);
+  if (!empty.length) return -1;
+  if (diff === 'easy') return empty[Math.floor(Math.random() * empty.length)];
+  const smart = diff === 'medium' ? 0.55 : diff === 'hard' ? 0.8 : 1;
+  if (Math.random() > smart) return empty[Math.floor(Math.random() * empty.length)];
+  return bestMove(b);
+}
+
 export const tictactoe = {
   id: 'tictactoe',
   multiplayer: true,
@@ -74,12 +86,14 @@ export const tictactoe = {
   c2: '#0c4a6e',
   mount(root, opts = {}) {
     let mode = opts.multiplayer ? '2p' : 'cpu';
+    let diff = getDifficulty();
     root.innerHTML = `
       <div class="ttt-wrap">
         <div class="mode-bar">
           <button class="mode-btn" data-mode="cpu">🤖 ${T('c.vsCpu')}</button>
           <button class="mode-btn" data-mode="2p">👥 ${T('c.twoPlayers')}</button>
         </div>
+        ${diffBar(diff)}
         <div class="ttt-score" id="tttScore"></div>
         <div class="ttt-status" id="tttStatus"></div>
         <div class="ttt-grid" id="tttGrid"></div>
@@ -128,7 +142,8 @@ export const tictactoe = {
       board = Array(9).fill('');
       active = true;
       turn = 'X';
-      root.querySelectorAll('.mode-btn').forEach((b) => b.classList.toggle('active', b.dataset.mode === mode));
+      root.querySelectorAll('.mode-btn[data-mode]').forEach((b) => b.classList.toggle('active', b.dataset.mode === mode));
+      root.querySelector('.diff-bar').hidden = mode !== 'cpu';
       hintEl.textContent = mode === 'cpu' ? T('tt.hintCpu') : T('tt.hint2p');
       paintScores();
       setStatusTurn();
@@ -223,7 +238,7 @@ export const tictactoe = {
       statusEl.textContent = T('tt.cpuThinking');
       aiTimer = setTimeout(() => {
         if (destroyed) return;
-        const move = bestMove(board);
+        const move = pickMove(board, diff);
         if (move >= 0) {
           board[move] = 'O';
           sfx.select();
@@ -240,12 +255,21 @@ export const tictactoe = {
       sfx.click();
       newRound();
     });
-    root.querySelectorAll('.mode-btn').forEach((btn) => {
+    root.querySelectorAll('.mode-btn[data-mode]').forEach((btn) => {
       btn.addEventListener('click', () => {
         if (mode === btn.dataset.mode) return;
         sfx.click();
         mode = btn.dataset.mode;
         newRound();
+      });
+    });
+    root.querySelectorAll('.diff-bar .mode-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (diff === btn.dataset.diff) return;
+        sfx.click();
+        diff = btn.dataset.diff;
+        setDifficulty(diff);
+        syncDiffBar(root, diff);
       });
     });
 
