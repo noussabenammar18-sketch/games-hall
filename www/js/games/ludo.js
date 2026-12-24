@@ -1,6 +1,7 @@
 // اللودو - ضد الكمبيوتر أو مع الأصدقاء: منفرد، لاعبان، 3 لاعبين، 4 لاعبين
 import { T } from '../i18n.js';
 import { sfx } from '../sfx.js';
+import { getDifficulty, setDifficulty, diffBar, syncDiffBar } from '../difficulty.js';
 
 const COLORS = ['red', 'green', 'yellow', 'blue'];
 const HEX = { red: '#ef4444', green: '#22c55e', yellow: '#eab308', blue: '#3b82f6' };
@@ -100,6 +101,7 @@ export const ludo = {
   c2: '#7f1d1d',
   mount(root, opts = {}) {
     let mode = opts.multiplayer ? '2p' : 'cpu';
+    let diff = getDifficulty();
     const wrap = document.createElement('div');
     wrap.className = 'lu-wrap';
     root.appendChild(wrap);
@@ -174,18 +176,26 @@ export const ludo = {
       return moves;
     }
 
+    const AI_WEIGHTS = {
+      medium: { prog: 0.6, fin: 120, cap: 100, out: 25, safe: 18, danger: 18 },
+      hard: { prog: 0.8, fin: 140, cap: 130, out: 30, safe: 28, danger: 34 },
+      impossible: { prog: 1.0, fin: 170, cap: 160, out: 34, safe: 36, danger: 55 },
+    };
+
     function pickAiMove(pl, moves) {
+      if (diff === 'easy') return moves[Math.floor(Math.random() * moves.length)];
+      const w = AI_WEIGHTS[diff] || AI_WEIGHTS.medium;
       let best = moves[0];
       let bestScore = -1e9;
       const inBase = pl.tokens.filter((p) => p < 0).length;
       for (const mv of moves) {
-        let sc = mv.to * 0.6;
-        if (mv.finish) sc += 120;
-        if (mv.capture) sc += 100;
+        let sc = mv.to * w.prog;
+        if (mv.finish) sc += w.fin;
+        if (mv.capture) sc += w.cap;
         if (mv.to > 50) sc += 35;
-        if (mv.to === 0) sc += 25 + (inBase > 1 ? 20 : 0);
-        if (mv.to <= 50 && SAFE.has((START[pl.color] + mv.to) % 52)) sc += 18;
-        if (mv.danger) sc -= 18;
+        if (mv.to === 0) sc += w.out + (inBase > 1 ? 20 : 0);
+        if (mv.to <= 50 && SAFE.has((START[pl.color] + mv.to) % 52)) sc += w.safe;
+        if (mv.danger) sc -= w.danger;
         if (sc > bestScore) {
           bestScore = sc;
           best = mv;
@@ -414,6 +424,7 @@ export const ludo = {
           ${modeBtn('3p', `👥 ${T('lu.m3')}`)}
           ${modeBtn('4p', `👥 ${T('lu.m4')}`)}
         </div>
+        ${diffBar(diff)}
         <div class="hud">
           <div class="chip">${T('lu.turn')}: <b>${over ? '—' : nameOf(active)}</b></div>
           <div class="spacer"></div>
@@ -431,10 +442,23 @@ export const ludo = {
           <button class="ludo-die ${canRoll ? 'roll-me' : ''}" id="luDie" ${canRoll ? '' : 'disabled'} aria-label="${T('lu.rollAria')}">${dieFace}</button>
         </div>
         <p class="hint">${T('lu.hint')}</p>`;
+      const diffEl = wrap.querySelector('.diff-bar');
+      if (diffEl) diffEl.hidden = MODES[mode].cpu.length === 0;
     }
 
     function onClick(e) {
-      const modeBtn = e.target.closest('.mode-btn');
+      const diffBtn = e.target.closest('.diff-bar .mode-btn');
+      if (diffBtn) {
+        const d = diffBtn.dataset.diff;
+        if (d && d !== diff) {
+          sfx.click();
+          diff = d;
+          setDifficulty(d);
+          syncDiffBar(wrap, diff);
+        }
+        return;
+      }
+      const modeBtn = e.target.closest('.mode-btn[data-mode]');
       if (modeBtn) {
         const m = modeBtn.dataset.mode;
         if (MODES[m] && m !== mode) {
