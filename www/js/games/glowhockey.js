@@ -1,6 +1,7 @@
 // Glow Hockey - هوكي هوائي متوهج (لاعب ضد الكمبيوتر أو لاعبان على نفس الشاشة)
 import { T } from '../i18n.js';
 import { sfx } from '../sfx.js';
+import { getDifficulty, setDifficulty, diffBar, syncDiffBar } from '../difficulty.js';
 
 const W = 480;
 const H = 760;
@@ -10,6 +11,14 @@ const GOAL_HALF = 80;
 const WIN_SCORE = 7;
 const P1_COLOR = '#38bdf8';
 const P2_COLOR = '#f472b6';
+
+// إعدادات الكمبيوتر حسب مستوى الصعوبة
+const AI = {
+  easy: { speed: 420, follow: 6, predict: 0 },
+  medium: { speed: 680, follow: 9, predict: 0.25 },
+  hard: { speed: 880, follow: 12, predict: 0.35 },
+  impossible: { speed: 1120, follow: 18, predict: 0.45 },
+};
 
 export const glowhockey = {
   id: 'glowhockey',
@@ -25,6 +34,7 @@ export const glowhockey = {
   c2: '#312e81',
   mount(root, opts = {}) {
     let mode = opts.multiplayer ? '2p' : 'cpu';
+    let diff = getDifficulty();
 
     root.innerHTML = `
       <div class="gh-wrap">
@@ -32,6 +42,7 @@ export const glowhockey = {
           <button class="mode-btn" data-mode="cpu">🤖 ${T('c.vsCpu')}</button>
           <button class="mode-btn" data-mode="2p">👥 ${T('c.twoPlayers')}</button>
         </div>
+        ${diffBar(diff)}
         <div class="hud">
           <div class="chip gh-chip p1">${T('gh.you')}: <b id="ghS1">0</b></div>
           <div class="chip gh-chip p2"><span id="ghP2Name">${T('gh.cpu')}</span>: <b id="ghS2">0</b></div>
@@ -106,7 +117,8 @@ export const glowhockey = {
     }
 
     function syncModeUI() {
-      root.querySelectorAll('.mode-btn').forEach((b) => b.classList.toggle('active', b.dataset.mode === mode));
+      root.querySelectorAll('.mode-btn[data-mode]').forEach((b) => b.classList.toggle('active', b.dataset.mode === mode));
+      root.querySelector('.diff-bar').hidden = mode !== 'cpu';
       p2NameEl.textContent = mode === 'cpu' ? T('gh.cpu') : T('gh.p2');
       hintEl.textContent = mode === 'cpu' ? T('gh.hintCpu', { n: WIN_SCORE }) : T('gh.hint2p');
       targets.p2.has = false;
@@ -305,6 +317,7 @@ export const glowhockey = {
     function aiMove(dt) {
       const pad = st.p2;
       const puck = st.puck;
+      const cfg = AI[diff] || AI.medium;
       let tx;
       let ty;
       if (st.freeze > 0 || st.over) {
@@ -312,7 +325,7 @@ export const glowhockey = {
         ty = 100;
       } else if (puck.y < H / 2 + 40 && puck.vy < 40) {
         // القرص في نصف الكمبيوتر: اقترب منه واضرب
-        tx = puck.x + puck.vx * 0.25;
+        tx = puck.x + puck.vx * cfg.predict;
         ty = puck.y - 34;
       } else {
         // دفاع: قف أمام القرص
@@ -321,9 +334,9 @@ export const glowhockey = {
       }
       tx = clamp(tx, PAD_R, W - PAD_R);
       ty = clamp(ty, PAD_R, H / 2 - PAD_R);
-      aiThink.x += (tx - aiThink.x) * Math.min(1, dt * 9);
-      aiThink.y += (ty - aiThink.y) * Math.min(1, dt * 9);
-      movePaddle(pad, aiThink.x, aiThink.y, 680, dt);
+      aiThink.x += (tx - aiThink.x) * Math.min(1, dt * cfg.follow);
+      aiThink.y += (ty - aiThink.y) * Math.min(1, dt * cfg.follow);
+      movePaddle(pad, aiThink.x, aiThink.y, cfg.speed, dt);
     }
 
     // ===== الرسم =====
@@ -491,12 +504,21 @@ export const glowhockey = {
     canvas.addEventListener('pointercancel', onUp);
     canvas.addEventListener('lostpointercapture', onUp);
 
-    root.querySelectorAll('.mode-btn').forEach((btn) => {
+    root.querySelectorAll('.mode-btn[data-mode]').forEach((btn) => {
       btn.addEventListener('click', () => {
         if (mode === btn.dataset.mode) return;
         sfx.click();
         mode = btn.dataset.mode;
         reset();
+      });
+    });
+    root.querySelectorAll('.diff-bar .mode-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (diff === btn.dataset.diff) return;
+        sfx.click();
+        diff = btn.dataset.diff;
+        setDifficulty(diff);
+        syncDiffBar(root, diff);
       });
     });
     root.querySelector('#ghNew').addEventListener('click', () => {
