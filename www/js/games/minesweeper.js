@@ -6,6 +6,7 @@ const DIFFS = {
   easy: { cols: 8, rows: 8, mines: 8 },
   medium: { cols: 10, rows: 10, mines: 16 },
   hard: { cols: 12, rows: 12, mines: 24 },
+  impossible: { cols: 14, rows: 14, mines: 36 },
 };
 const BEST_PREFIX = 'hub_ms_best_';
 
@@ -47,9 +48,10 @@ export const minesweeper = {
     root.innerHTML = `
       <div class="ms-wrap">
         <div class="mode-bar" id="msDiff">
-          <button class="mode-btn" data-diff="easy">${T('ms.easy')}</button>
-          <button class="mode-btn" data-diff="medium">${T('ms.medium')}</button>
-          <button class="mode-btn" data-diff="hard">${T('ms.hard')}</button>
+          <button class="mode-btn" data-diff="easy">${T('diff.easy')}</button>
+          <button class="mode-btn" data-diff="medium">${T('diff.medium')}</button>
+          <button class="mode-btn" data-diff="hard">${T('diff.hard')}</button>
+          <button class="mode-btn" data-diff="impossible">${T('diff.impossible')}</button>
         </div>
         <div class="hud">
           <div class="chip">💣 <b id="msMinesEl">0</b></div>
