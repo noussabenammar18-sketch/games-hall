@@ -1,5 +1,5 @@
 // عامل الخدمة: يخزن ملفات التطبيق ليعمل دون إنترنت
-const CACHE = 'games-hall-v9';
+const CACHE = 'games-hall-v10';
 const ASSETS = [
   './',
   './index.html',
@@ -32,6 +32,9 @@ const ASSETS = [
   './js/games/minesweeper.js',
   './js/games/pong.js',
   './js/games/breakout.js',
+  './js/games/mole.js',
+  './js/games/simon.js',
+  './js/games/tetris.js',
 ];
 
 self.addEventListener('install', (event) => {
