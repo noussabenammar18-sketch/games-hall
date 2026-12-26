@@ -6,8 +6,10 @@ import { pool } from './games/pool.js';
 import { chess } from './games/chess.js';
 import { dominoes } from './games/dominoes.js';
 import { memory } from './games/memory.js';
+import { mrwhite } from './games/mrwhite.js';
 import { tictactoe } from './games/tictactoe.js';
 import { drive } from './games/drive.js';
+import { race } from './games/race.js';
 import { glowhockey } from './games/glowhockey.js';
 import { ballpool } from './games/ballpool.js';
 import { ludo } from './games/ludo.js';
@@ -19,6 +21,7 @@ import { breakout } from './games/breakout.js';
 
 const GAMES = [
   drive,
+  race,
   glowhockey,
   ballpool,
   pool,
@@ -28,6 +31,7 @@ const GAMES = [
   dominoes,
   tictactoe,
   memory,
+  mrwhite,
   game2048,
   connect4,
   minesweeper,
@@ -64,7 +68,7 @@ function gameCardHTML(g, opts = {}) {
       <span class="icon">${g.icon}</span>
       <span class="title">${loc(g.title)}</span>
       <span class="desc">${loc(g.desc)}</span>
-      ${opts.multiplayer ? `<span class="mp-badge">👥 ${T('friends.badge')}</span>` : ''}
+      ${opts.multiplayer ? `<span class="mp-badge">👥 ${g.mpBadge ? loc(g.mpBadge) : T('friends.badge')}</span>` : ''}
       <span class="play-tag">${T('app.play')}</span>
     </button>`;
 }
