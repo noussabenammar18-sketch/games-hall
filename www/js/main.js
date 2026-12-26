@@ -18,6 +18,9 @@ import { connect4 } from './games/connect4.js';
 import { minesweeper } from './games/minesweeper.js';
 import { pong } from './games/pong.js';
 import { breakout } from './games/breakout.js';
+import { mole } from './games/mole.js';
+import { simon } from './games/simon.js';
+import { tetris } from './games/tetris.js';
 
 const GAMES = [
   drive,
@@ -37,6 +40,9 @@ const GAMES = [
   minesweeper,
   pong,
   breakout,
+  mole,
+  simon,
+  tetris,
 ];
 const app = document.getElementById('app');
 let cleanup = null;
