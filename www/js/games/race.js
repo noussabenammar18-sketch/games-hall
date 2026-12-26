@@ -512,6 +512,10 @@ export const race = {
       newGame();
     });
 
+    document.addEventListener('keydown', onKeyDown);
+    document.addEventListener('keyup', onKeyUp);
+    window.addEventListener('blur', onBlur);
+
     newGame();
     updateHud();
     raf = requestAnimationFrame(loop);
